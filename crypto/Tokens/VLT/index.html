@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VULPES VAULT (VLT) &times; MERCHANT FOX — Fehér Könyv &amp; Tokenomikai Szimulátor v6</title>
+  <!-- Google Fonts: Cinzel, Sora, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Sora', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ===================================================================== */
+    /* KÉT VÁLASZTHATÓ SZÍNVILÁG (TÉMA A: VULPES VAULT | TÉMA B: SOLANA)      */
+    /* ===================================================================== */
+    :root {
+      --bg: #0B0A0F;
+      --bg2: #3A0D18;
+      --card: rgba(58, 13, 24, 0.34);
+      --card-solid: #160911;
+      --text: #F5EDE0;
+      --dim: #9C8E9E;
+      --accent: #E23B2E;
+      --accent2: #D9A441;
+      --ember: #FF8A3D;
+      --border: rgba(217, 164, 65, 0.22);
+      --border-strong: rgba(217, 164, 65, 0.52);
+      --glow-a: rgba(226, 59, 46, 0.14);
+      --glow-b: rgba(217, 164, 65, 0.10);
+    }
+
+    [data-theme="b"] {
+      --bg: #0F0E1B;
+      --bg2: #1E1145;
+      --card: rgba(30, 17, 69, 0.52);
+      --card-solid: #161233;
+      --text: #EDE8F5;
+      --dim: #948DB5;
+      --accent: #7C3AED;
+      --accent2: #14F195;
+      --ember: #9945FF;
+      --border: rgba(124, 58, 237, 0.28);
+      --border-strong: rgba(20, 241, 149, 0.50);
+      --glow-a: rgba(124, 58, 237, 0.16);
+      --glow-b: rgba(20, 241, 149, 0.11);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-weight: 300;
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.45s ease;
+      background-image:
+        radial-gradient(circle at 12% 6%, var(--glow-a) 0%, transparent 36%),
+        radial-gradient(circle at 88% 12%, var(--glow-b) 0%, transparent 38%),
+        radial-gradient(circle at 50% 88%, var(--glow-a) 0%, transparent 42%);
+      background-attachment: fixed;
+    }
+
+    ::selection {
+      background: var(--accent2);
+      color: var(--bg);
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-plex { font-family: 'IBM Plex Mono', monospace; }
+
+    .vault-card {
+      background: linear-gradient(160deg, var(--card), rgba(11, 10, 15, 0.45));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .vault-card:hover {
+      border-color: var(--border-strong);
+    }
+    .vault-active {
+      border-color: var(--accent2) !important;
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent2) 18%, transparent);
+    }
+
+    .theme-header {
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .theme-toggle-btn {
+      width: 56px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .theme-toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent2);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 10px var(--accent2);
+    }
+    [data-theme="b"] .theme-toggle-knob {
+      transform: translateX(25px);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent2);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 10px var(--accent2);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.12) rotate(2deg); }
+    }
+    .flame-anim { animation: flicker 1.4s ease-in-out infinite alternate; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flame-anim { animation: none; }
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body data-theme="a" class="antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- RAGADÓS TÉMA- ÉS NAVIGÁCIÓS FEJLÉC                                    -->
+  <!-- ===================================================================== -->
+  <nav class="sticky top-0 z-50 theme-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Márka logó + feltöltött róka-illusztráció -->
+        <a href="#sec-hero" class="flex items-center gap-3 shrink-0">
+          <img
+            src="https://res.cloudinary.com/fetch-ai/image/upload/v1797087306/37c8b6ea-8c30-4aa0-82d1-0c20a6440d27.jpg"
+            onerror="this.src='https://placehold.co/64x64/3A0D18/D9A441?text=VLT'"
+            alt="Vulpes Vault logó"
+            class="w-9 h-9 rounded-lg object-cover border"
+            style="border-color: var(--border-strong);"
+          >
+          <div>
+            <span class="font-cinzel font-black tracking-wider text-xs sm:text-sm block leading-none" style="color: var(--text);">
+              VULPES <span style="color: var(--accent2);">VAULT</span> <span style="color: var(--accent);">&times;</span> MERCHANT FOX
+            </span>
+            <span class="font-plex text-[10px] tracking-widest uppercase block mt-0.5" style="color: var(--dim);">
+              Solana SPL / Token-2022 &bull; 9 Decimals
+            </span>
+          </div>
+        </a>
+
+        <!-- Szekció navigáció -->
+        <div class="hidden xl:flex items-center gap-1.5 text-xs font-medium">
+          <a href="#sec-1" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">1. Kínálat &amp; Farok-Mérő</a>
+          <a href="#sec-2" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">2. 6-Pool &amp; Ikonok</a>
+          <a href="#sec-3" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">3. 80/20 &amp; 52x Pool</a>
+          <a href="#sec-4" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">4. FIFO Labor</a>
+          <a href="#sec-5" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">5. Merchant Fox</a>
+          <a href="#sec-6" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition" style="color: var(--dim);">6. Szimulátor</a>
+          <a href="#sec-7" class="px-2.5 py-1.5 rounded-lg font-semibold transition" style="background: color-mix(in srgb, var(--accent2) 15%, transparent); color: var(--accent2); border: 1px solid var(--border-strong);">7. Virális Lánc</a>
+        </div>
+
+        <!-- Élő két-színvilágú téma kapcsoló (Téma A: Vault <-> Téma B: Solana) -->
+        <div class="flex items-center gap-2.5 shrink-0 font-plex text-[10px] sm:text-[11px] tracking-wider">
+          <span id="lbl-theme-a" class="font-bold" style="color: var(--accent2);">A · VAULT</span>
+          <button id="themeToggle" onclick="toggleTheme()" class="theme-toggle-btn" aria-label="Téma váltás Vault és Solana paletta között">
+            <span class="theme-toggle-knob"></span>
+          </button>
+          <span id="lbl-theme-b" style="color: var(--dim);">B · SOLANA</span>
+        </div>
+      </div>
+
+      <!-- Mobil / Tablet gyors-navigációs sáv -->
+      <div class="flex xl:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 text-[11px] font-medium">
+        <a href="#sec-1" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">1. Farok-Mérő</a>
+        <a href="#sec-2" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">2. 6-Pool &amp; Ikonok</a>
+        <a href="#sec-3" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">3. 80/20 &amp; 52x Pool</a>
+        <a href="#sec-4" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">4. FIFO Labor</a>
+        <a href="#sec-5" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">5. Merchant Fox</a>
+        <a href="#sec-6" class="shrink-0 px-2.5 py-1 rounded-md bg-white/5" style="color: var(--dim);">6. Szimulátor</a>
+        <a href="#sec-7" class="shrink-0 px-2.5 py-1 rounded-md font-semibold" style="background: color-mix(in srgb, var(--accent2) 15%, transparent); color: var(--accent2);">7. Virális Lánc</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toast üzenetdoboz (alert() helyett) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="vault-card px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3" style="border-color: var(--accent2);">
+      <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background: var(--accent2);"></span>
+      <span id="toast-msg" class="text-xs sm:text-sm font-medium" style="color: var(--text);"></span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SZEKCIÓ (PARÁZS CANVAS + ILLUSZTRÁCIÓK + ROTÁLÓDÓ MOTTÓK)       -->
+  <!-- ===================================================================== -->
+  <header id="sec-hero" class="relative overflow-hidden border-b py-12 sm:py-16" style="border-color: var(--border);">
+    <canvas id="emberCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Bal oldal: Címek, Jelvények, Rotálódó Róka-Mottó Sáv & Élő Burn Ticker -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="font-plex text-xs tracking-[0.28em] uppercase" style="color: var(--accent2);">
+            Fehér Könyv v6.0 &bull; Deflációs Ökoszisztéma &bull; Solana Token-2022
+          </div>
+
+          <h1 class="font-cinzel font-black text-3xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-wide" style="color: var(--text);">
+            VULPES <span style="color: var(--accent2);">VAULT</span><br>
+            <span style="color: var(--accent);">&times;</span> MERCHANT FOX
+          </h1>
+
+          <p class="text-sm sm:text-base max-w-2xl leading-relaxed" style="color: var(--dim);">
+            A <strong style="color: var(--text);">Vulpes Vault (VLT)</strong> 100 milliárdos nyitó kínálattal (9 tizedesjeggyel) pontosan félúton indul a minimális égetési padló és a maximális kibocsátási plafon között — mögötte a tőkeelszigetelt <strong style="color: var(--accent2);">Merchant Fox</strong> kereskedő bot és a 6-poolos garantált visszavásárlási architektúra dolgozik.
+          </p>
+
+          <!-- Rotálódó Róka-Mottó Sáv (mind a 12 elfogadott idézet) -->
+          <div onclick="nextFoxQuote()" title="Kattints a következő idézethez" class="vault-card rounded-2xl p-4 sm:p-5 cursor-pointer relative overflow-hidden group">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-plex text-[10px] tracking-[0.22em] uppercase font-semibold" style="color: var(--accent2);">
+                &#129418; A Falka Krédója (<span id="quote-index">1</span> / 12)
+              </span>
+              <span class="font-plex text-[10px] px-2 py-0.5 rounded bg-white/5 group-hover:bg-white/10 transition" style="color: var(--dim);">
+                Kattints a váltáshoz &rarr;
+              </span>
+            </div>
+            <p id="fox-quote-text" class="font-cinzel text-base sm:text-lg font-bold tracking-wide transition-opacity duration-300" style="color: var(--text);">
+              „A róka okos, nem hangos.”
+            </p>
+          </div>
+
+          <!-- Rendszer jelvények -->
+          <div class="flex flex-wrap gap-2 font-plex text-[11px] tracking-wider uppercase">
+            <span class="px-3 py-1.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">100 Mrd VLT Nyitó (50%)</span>
+            <span class="px-3 py-1.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">9 Decimals</span>
+            <span class="px-3 py-1.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">500 $ Bot Staking</span>
+            <span class="px-3 py-1.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">Buyback &minus;20%</span>
+            <span class="px-3 py-1.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">6 Dedikált Pool</span>
+          </div>
+
+          <!-- Élő Burn Ticker -->
+          <div class="vault-card rounded-xl p-4 flex items-center gap-4" style="border-color: var(--accent);">
+            <span class="text-2xl flame-anim" aria-hidden="true">&#128293;</span>
+            <div>
+              <div class="font-plex text-[10px] tracking-[0.24em] uppercase font-bold" style="color: var(--accent);">
+                Élő Deflációs Burn-Pulzus
+              </div>
+              <div class="font-plex text-lg sm:text-xl font-bold" style="color: var(--text);">
+                <span id="heroBurnCounter">12 480 950</span> VLT elégetve
+              </div>
+              <div class="text-xs" style="color: var(--dim);">
+                &ge; 10 $ automata kifizetés + Tokenes előfizetések 100%-os VLT égetése.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jobb oldal: A két feltöltött Róka illusztráció -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div class="vault-card rounded-2xl p-3 text-center">
+            <img
+              src="https://res.cloudinary.com/fetch-ai/image/upload/v1797087306/37c8b6ea-8c30-4aa0-82d1-0c20a6440d27.jpg"
+              onerror="this.src='https://placehold.co/500x500/3A0D18/D9A441?text=VULPES+VAULT'"
+              alt="Vulpes Vault Art-Deco Rókafej"
+              class="w-full max-w-[290px] mx-auto rounded-xl object-cover shadow-2xl"
+            >
+            <div class="mt-2.5 font-plex text-[11px] tracking-wider uppercase" style="color: var(--accent2);">
+              Vulpes Vault &bull; A Falka Vezére
+            </div>
+          </div>
+
+          <div class="vault-card rounded-2xl p-3 flex items-center gap-4">
+            <img
+              src="https://res.cloudinary.com/fetch-ai/image/upload/v1797087308/5d4e6b06-db8b-4946-bcac-2a32af081804.jpg"
+              onerror="this.src='https://placehold.co/240x240/0B0A0F/E23B2E?text=VLT+COIN'"
+              alt="Vulpes Vault Égő Farkú Érme"
+              class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 border"
+              style="border-color: var(--border-strong);"
+            >
+            <div class="space-y-1">
+              <div class="font-cinzel font-bold text-sm sm:text-base" style="color: var(--text);">A Token, Amely Ég</div>
+              <p class="text-xs leading-relaxed" style="color: var(--dim);">
+                Minden szikra szűkíti a kínálatot: az érme izzó farok-motívuma a valós on-chain égetéssel arányosan rövidül.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+
+    <!-- =================================================================== -->
+    <!-- 1. SZEKCIÓ: KÍNÁLATI SKÁLA, RÓKAFAROK BURN/MINT MÉRŐ & MULTI-CHAIN  -->
+    <!-- =================================================================== -->
+    <section id="sec-1" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">01 / Kínálati Egyensúly &amp; Multi-Chain Kapu</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">Kínálati Skála &amp; Interaktív Rókafarok Burn/Mint Mérő</h2>
+        <p class="text-sm max-w-3xl mt-2" style="color: var(--dim);">
+          A <strong style="color: var(--text);">100 000 000 000 VLT (100 milliárd)</strong> nyitó kínálat pontosan félúton helyezkedik el a <strong style="color: var(--accent);">40 milliárdos Burn padló</strong> és a <strong style="color: var(--accent2);">160 milliárdos Mint plafon</strong> között — így az első pillanattól egyszerre él az égetés és a fedezett kibocsátás.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Interaktív SVG Art-Deco Róka & Rókafarok Burn/Mint Mérő -->
+        <div class="lg:col-span-7 vault-card rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-cinzel font-bold text-lg" style="color: var(--text);">Élő Rókafarok Burn / Mint Mérő</h3>
+              <p class="text-xs" style="color: var(--dim);">Húzd a csúszkát a 40 Mrd Burn padló és a 160 Mrd Mint plafon között!</p>
+            </div>
+            <span id="tail-zone-badge" class="font-plex text-xs font-bold px-3 py-1 rounded-full" style="background: color-mix(in srgb, var(--accent2) 18%, transparent); color: var(--accent2);">
+              NYITÓ EGYENSÚLY (50%)
+            </span>
+          </div>
+
+          <!-- Egyedi Art-Deco SVG Róka + Dinamikus Izzó Farok -->
+          <div class="rounded-2xl p-4 border relative overflow-hidden" style="background: rgba(0,0,0,0.35); border-color: var(--border);">
+            <svg id="foxTailSvg" viewBox="0 0 640 210" class="w-full h-44 sm:h-52 block" role="img" aria-label="Art-deco róka és dinamikus hosszúságú izzó rókafarok">
+              <defs>
+                <linearGradient id="tailGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#D9A441"/>
+                  <stop offset="60%" stop-color="#FF8A3D"/>
+                  <stop offset="100%" stop-color="#E23B2E"/>
+                </linearGradient>
+                <filter id="emberGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Háttér skála vonalak (40 Mrd -> 100 Mrd -> 160 Mrd) -->
+              <line x1="175" y1="178" x2="595" y2="178" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4"/>
+              <line x1="175" y1="170" x2="175" y2="186" stroke="#E23B2E" stroke-width="2.5"/>
+              <line x1="385" y1="168" x2="385" y2="188" stroke="#D9A441" stroke-width="2.5"/>
+              <line x1="595" y1="170" x2="595" y2="186" stroke="#14F195" stroke-width="2.5"/>
+
+              <text x="175" y="201" fill="#E23B2E" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">40 Mrd (BURN STOP)</text>
+              <text x="385" y="201" fill="#D9A441" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">100 Mrd (NYITÓ 50%)</text>
+              <text x="595" y="201" fill="#14F195" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">160 Mrd (MINT STOP)</text>
+
+              <!-- Szellemkép (maximális farok kontúr 160 Mrd-ig) -->
+              <path d="M 165 112 C 260 55, 450 45, 595 95 C 480 145, 280 148, 165 124 Z" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+              <!-- DINAMIKUS RÓKAFAROK (JS állítja a d attribútumot és a parázs-csúcsot) -->
+              <path id="svg-fox-tail" d="M 165 112 C 230 70, 315 65, 385 98 C 325 135, 235 138, 165 124 Z" fill="url(#tailGrad)" filter="url(#emberGlow)"/>
+              <path id="svg-fox-tail-tip" d="M 340 86 L 385 98 L 342 114 Z" fill="#FFF3D6" opacity="0.85"/>
+
+              <!-- Izzó parázs szikrák a farok végén -->
+              <circle id="spark-1" cx="394" cy="90" r="3.5" fill="#FF8A3D" filter="url(#emberGlow)"/>
+              <circle id="spark-2" cx="406" cy="102" r="2.5" fill="#E23B2E" filter="url(#emberGlow)"/>
+              <circle id="spark-3" cx="398" cy="112" r="3" fill="#D9A441" filter="url(#emberGlow)"/>
+
+              <!-- Art-Deco Róka Test & Fej (bal oldalon rögzítve) -->
+              <g transform="translate(22, 26)">
+                <!-- Törzs -->
+                <polygon points="88,82 148,84 146,126 76,126" fill="#2A0B14" stroke="#D9A441" stroke-width="1.8"/>
+                <polygon points="94,84 126,84 114,124 86,124" fill="#E23B2E" opacity="0.85"/>
+                <!-- Bal és jobb fül -->
+                <polygon points="44,44 36,6 68,30" fill="#160911" stroke="#D9A441" stroke-width="2"/>
+                <polygon points="84,30 112,6 104,44" fill="#160911" stroke="#D9A441" stroke-width="2"/>
+                <!-- Art-deco rókafej -->
+                <polygon points="34,48 74,26 114,48 98,86 74,102 50,86" fill="#160911" stroke="#D9A441" stroke-width="2.2"/>
+                <!-- Homlok dísz -->
+                <polygon points="74,28 88,54 74,76 60,54" fill="#E23B2E"/>
+                <!-- Pofa világos élek -->
+                <polygon points="36,50 60,64 50,85" fill="#F5EDE0" opacity="0.9"/>
+                <polygon points="112,50 88,64 98,85" fill="#F5EDE0" opacity="0.9"/>
+                <!-- Éles szemek -->
+                <polygon points="52,54 66,58 56,62" fill="#D9A441"/>
+                <polygon points="96,54 82,58 92,62" fill="#D9A441"/>
+                <!-- Orr -->
+                <polygon points="69,92 79,92 74,101" fill="#D9A441"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Csúszka és gyorsgombok -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+              <span style="color: var(--dim);">Aktuális szimulált VLT készlet:</span>
+              <span id="lbl-tail-supply" class="font-plex text-base font-bold" style="color: var(--accent2);">100 000 000 000 VLT</span>
+            </div>
+            <input id="inp-tail-supply" type="range" min="40" max="160" step="1" value="100" oninput="updateFoxTailMeter()">
+            <div class="grid grid-cols-3 gap-2 pt-1 font-plex text-[11px]">
+              <button onclick="setTailSupply(40)" class="py-1.5 px-2 rounded-lg border hover:bg-white/5 transition" style="border-color: var(--accent); color: var(--accent);">
+                40 Mrd (Max Burn)
+              </button>
+              <button onclick="setTailSupply(100)" class="py-1.5 px-2 rounded-lg border hover:bg-white/5 transition font-bold" style="border-color: var(--accent2); color: var(--accent2);">
+                100 Mrd (Nyitó 50%)
+              </button>
+              <button onclick="setTailSupply(160)" class="py-1.5 px-2 rounded-lg border hover:bg-white/5 transition text-emerald-300" style="border-color: rgba(20,241,149,0.4);">
+                160 Mrd (Max Mint)
+              </button>
+            </div>
+          </div>
+
+          <!-- Burn / Mint mozgástér mutatók -->
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t text-xs" style="border-color: var(--border);">
+            <div class="p-3 rounded-xl bg-black/30">
+              <div style="color: var(--dim);">Hátralévő Égetési (BURN) Tér</div>
+              <div id="out-burn-room" class="font-plex text-sm font-bold mt-0.5" style="color: var(--accent);">60,0 Mrd VLT (50,0%)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/30">
+              <div style="color: var(--dim);">Hátralévő Kibocsátási (MINT) Tér</div>
+              <div id="out-mint-room" class="font-plex text-sm font-bold mt-0.5" style="color: var(--accent2);">60,0 Mrd VLT (50,0%)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jobb oldal: Alapadatok + 7 Hálózatos Multi-Chain Kapu -->
+        <div class="lg:col-span-5 space-y-4 flex flex-col justify-between">
+          <div class="vault-card rounded-2xl p-5 space-y-3">
+            <div class="font-plex text-[11px] uppercase tracking-widest font-bold" style="color: var(--accent2);">Technikai Specifikáció</div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-black/30">
+                <div style="color: var(--dim);">Token Neve</div>
+                <div class="font-cinzel font-bold text-sm mt-0.5" style="color: var(--text);">Vulpes Vault (VLT)</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/30">
+                <div style="color: var(--dim);">Kereskedő Bot</div>
+                <div class="font-cinzel font-bold text-sm mt-0.5" style="color: var(--accent2);">Merchant Fox</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/30">
+                <div style="color: var(--dim);">Natív Hálózat</div>
+                <div class="font-plex font-bold text-xs mt-0.5" style="color: var(--text);">Solana Token-2022</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/30">
+                <div style="color: var(--dim);">Tizedesjegyek</div>
+                <div class="font-plex font-bold text-xs mt-0.5" style="color: var(--accent2);">9 Decimals (u64 safe)</div>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--dim);">
+              A 100 milliárdos nyitó kínálat 9 tizedesjeggyel <span class="font-plex" style="color: var(--text);">10<sup>20</sup></span> nyers egységnek felel meg, amely a 160 Mrd-os plafonnál is biztonságosan illeszkedik a Solana architektúrába.
+            </p>
+          </div>
+
+          <div class="vault-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-plex text-[11px] uppercase tracking-widest font-bold" style="color: var(--accent);">Multi-Chain Befizetési Kapu</span>
+              <span class="font-plex text-[10px] px-2 py-0.5 rounded bg-white/5" style="color: var(--accent2);">7 Hálózat &rarr; USDC</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-black/30 border" style="border-color: var(--border);">
+                <div class="font-semibold" style="color: var(--text);">EVM Láncok (ETH, Base, Arbitrum, Avalanche, BNB)</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--dim);">Automatikus cross-chain intent átváltás a <strong style="color: var(--accent2);">deBridge / Li.Fi / Mayan</strong> hidakon keresztül natív Solana USDC-be.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-black/30 border" style="border-color: var(--border);">
+                <div class="font-semibold" style="color: var(--text);">Bitcoin (BTC) Natív Hálózat</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--dim);">Decentralizált <strong style="color: var(--accent2);">THORChain / Chainflip</strong> protokollon keresztül közvetlen Solana USDC elszámolással.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. SZEKCIÓ: A 6 DEDIKÁLT POOL & ÚJRATERVEZETT ART-DECO IKONOK       -->
+    <!-- =================================================================== -->
+    <section id="sec-2" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">02 / A 6-Poolos Architektúra &amp; Ikonrendszer</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">A 6 Dedikált Pool &amp; Art-Deco Rendszerikonok</h2>
+        <p class="text-sm max-w-3xl mt-2" style="color: var(--dim);">
+          Minden pénzáramlási és jutalmi funkció külön kezelt okosszerződéses poolban (PDA Vault) működik, saját kifizetési és zárolási szabályokkal.
+        </p>
+      </div>
+
+      <!-- 8 Újratervezett, 1.5px Art-Deco SVG Ikon Kártya -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1. Staking (500$) -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent2);">
+              <polygon points="14,3 23,8 23,18 14,23 5,18 5,8"/>
+              <rect x="10.5" y="12.5" width="7" height="5.5" rx="1"/>
+              <path d="M12 12.5V10.5a2 2 0 014 0v2"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">500 $ &bull; 1 Év</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">Bot Staking Vault</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            Egyszeri belépéskori USD snapshot validációval <strong style="color: var(--text);">500 $ VLT</strong> lekötése a Merchant Fox ingyenes használatához (min. 1 év, nem-automatikusan feloldódó zár).
+          </p>
+        </div>
+
+        <!-- 2. Merchant Fox Bot -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);">
+              <circle cx="14" cy="14" r="5"/>
+              <polygon points="14,11 17,14 14,17 11,14"/>
+              <path d="M14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2.2 2.2M20.3 20.3l2.2 2.2M22.5 5.5l-2.2 2.2M7.7 20.3l-2.2 2.2"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--accent); color: var(--accent);">Elszigetelt Bot</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">Merchant Fox Bot</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            Dedikált kereskedő bot külön tárcában: nincs átjárás a fedezeti alapból. Az EXIT Bot kifizetések <strong style="color: var(--text);">80%-a</strong> közvetlenül a poolokat erősíti.
+          </p>
+        </div>
+
+        <!-- 3. Falka & Rókakölyök Referral -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent2);">
+              <!-- Vezérróka fej -->
+              <polygon points="14,3 9,8 11,13 14,15 17,13 19,8"/>
+              <!-- Bal és jobb rókakölyök -->
+              <polygon points="6,16 3,19 5,23 8,23 9,19"/>
+              <polygon points="22,16 19,19 20,23 23,23 25,19"/>
+              <path d="M11 14L7 17M17 14l4 3"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">Falka &amp; Kölykök</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">Falka Referral</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            A meghívottak „rókakölyökként” csatlakoznak a vezérróka falkájához. <strong style="color: var(--text);">2+ aktív meghívás</strong> nyitja meg a 100%-os FIFO jogosultságot.
+          </p>
+        </div>
+
+        <!-- 4. FA Pool (Fedezeti Alap Pool) -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent2);">
+              <path d="M14 3l9 4v6c0 6-4 9.5-9 12-5-2.5-9-6-9-12V7l9-4z"/>
+              <path d="M10 14l3 3 5-6"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">FA Pool &bull; 80%</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">FA Pool (Fedezeti Alap)</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            Tokenvásárlások <strong style="color: var(--text);">80%-a</strong> ide kerül. Garantálja a visszavásárlást az <strong style="color: var(--accent2);">aktuális árfolyam &minus;20%-án</strong>.
+          </p>
+        </div>
+
+        <!-- 5. JP (Jutalom Pool) -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--ember);">
+              <polygon points="14,3 24,9 14,15 4,9"/>
+              <polyline points="4,14 14,20 24,14"/>
+              <polyline points="4,19 14,25 24,19"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--ember); color: var(--ember);">JP &bull; 20%+</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">JP (Jutalom Pool)</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            A 80/20-as ajánlási kaszkád elkülönített poolja: <strong style="color: var(--text);">&ge; 10 $</strong> elérésekor automata USDC utalás + azonos értékű VLT Burn.
+          </p>
+        </div>
+
+        <!-- 6. FIFO Jutalom Pool -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent2);">
+              <rect x="4" y="6" width="20" height="5" rx="1"/>
+              <rect x="4" y="13" width="20" height="5" rx="1"/>
+              <path d="M14 20v5M11 22l3 3 3-3"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">Külön Kezelt</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">FIFO Jutalom Pool</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            A JP-től külön kezelt pool a min. 100 $-os másodlagos staking sorbanállásos, blokkolásmentes kifizetéseihez.
+          </p>
+        </div>
+
+        <!-- 7. 52x Pool -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);">
+              <polygon points="14,2 17.5,9.5 25.5,10.5 19.5,16 21,24 14,20 7,24 8.5,16 2.5,10.5 10.5,9.5"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--accent); color: var(--accent);">1% – 20%</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">52x Pool</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            A Jutalom Pool beáramlásának <strong style="color: var(--text);">1%–20%-át</strong> kapja elkülönítve az éves és akciós 52x-es extra jutalmak fedezésére.
+          </p>
+        </div>
+
+        <!-- 8. TT Pool & TT (Tulajdonos Tárca) -->
+        <div class="vault-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <svg viewBox="0 0 28 28" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent2);">
+              <polygon points="4,10 14,4 24,10 24,22 4,22"/>
+              <circle cx="14" cy="14" r="3"/>
+            </svg>
+            <span class="font-plex text-[10px] px-2 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--accent2);">TT Pool &rarr; TT</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-base" style="color: var(--text);">TT Pool &amp; TT Tárca</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--dim);">
+            A <strong style="color: var(--text);">TT Pool</strong> gyűjti a tulajdonosi hányadot: 250k$-ig 80% Merchant Fox tőke, felette sávos visszaosztás mellett érkezik a <strong style="color: var(--accent2);">TT</strong> tárcába.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. SZEKCIÓ: 80/20 KASZKÁD, TOKENES ELŐFIZETÉS BURN & 52x POOL       -->
+    <!-- =================================================================== -->
+    <section id="sec-3" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">03 / Előfizetés, Kaszkád &amp; Elkülönített 52x Pool</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">80/20 Kaszkád, Tokenes Előfizetés Burn &amp; 52x Pool</h2>
+        <p class="text-sm max-w-3xl mt-2" style="color: var(--dim);">
+          Tokenes (VLT) előfizetésnél a Token <strong style="color: var(--text);">USDT ellenértéke</strong> ugyanabba az elosztási csatornába kerül (80% TT Pool / 20% Poolok), maga a befizetett <strong style="color: var(--accent);">VLT pedig teljes egészében elégetésre (BURN) kerül</strong>!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Bal: Vezérlők -->
+        <div class="xl:col-span-5 vault-card rounded-2xl p-6 space-y-4">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">Előfizetési díj (20 $/hó | 100 $/év)</span>
+              <span id="lbl-c3-amt" class="font-plex font-bold" style="color: var(--accent2);">100 $</span>
+            </div>
+            <input id="inp-c3-amt" type="range" min="20" max="2000" step="20" value="100" oninput="updateSec3Calc()">
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">VLT Token árfolyam ($)</span>
+              <span id="lbl-c3-price" class="font-plex font-bold" style="color: var(--text);">0,0010 $</span>
+            </div>
+            <input id="inp-c3-price" type="range" min="0.0001" max="0.05" step="0.0001" value="0.001" oninput="updateSec3Calc()">
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">Tokenes (VLT) előfizetések aránya</span>
+              <span id="lbl-c3-tokpct" class="font-plex font-bold" style="color: var(--accent);">40%</span>
+            </div>
+            <input id="inp-c3-tokpct" type="range" min="0" max="100" step="5" value="40" oninput="updateSec3Calc()">
+          </div>
+
+          <div class="space-y-1 pt-2 border-t" style="border-color: var(--border);">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold" style="color: var(--accent2);">52x Pool elkülönítés a Jutalom Poolból</span>
+              <span id="lbl-c3-52xpct" class="font-plex font-bold" style="color: var(--accent2);">10%</span>
+            </div>
+            <input id="inp-c3-52xpct" type="range" min="1" max="20" step="1" value="10" oninput="updateSec3Calc(); runEcoSim();">
+            <p class="text-[11px]" style="color: var(--dim);">Állítható 1% és 20% között — élőben frissíti a 6. szekció nagy szimulátorát is!</p>
+          </div>
+        </div>
+
+        <!-- Jobb: Elosztási eredmények & 5-szintes kaszkád táblázat -->
+        <div class="xl:col-span-7 vault-card rounded-2xl p-6 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/30">
+              <div style="color: var(--dim);">TT Pool (80%)</div>
+              <div id="out-c3-tt" class="font-plex text-base font-bold mt-0.5" style="color: var(--text);">80,00 $</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/30">
+              <div style="color: var(--dim);">FA Pool (20% &times; 60%)</div>
+              <div id="out-c3-fa" class="font-plex text-base font-bold mt-0.5" style="color: var(--accent2);">12,00 $</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/30">
+              <div style="color: var(--dim);">JP + FIFO / 52x Pool</div>
+              <div id="out-c3-jp52" class="font-plex text-sm font-bold mt-0.5" style="color: var(--ember);">7,20 $ / 0,80 $</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/35 border" style="border-color: var(--accent);">
+              <div style="color: var(--accent);">Teljes VLT Burn</div>
+              <div id="out-c3-burn" class="font-plex text-base font-bold mt-0.5" style="color: var(--text);">48 000 VLT</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead style="border-bottom: 1px solid var(--border); color: var(--accent2);" class="font-plex uppercase text-[11px]">
+                <tr>
+                  <th class="pb-2">Kaszkád Szint</th>
+                  <th class="pb-2 text-right">Marad (80%)</th>
+                  <th class="pb-2 text-right">Feljebb megy (20%)</th>
+                  <th class="pb-2 text-right">&ge; 10 $ kifizetéshez</th>
+                  <th class="pb-2 text-right">Automata Burn (VLT)</th>
+                </tr>
+              </thead>
+              <tbody id="c3-tbody" class="divide-y divide-white/5 font-plex"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. SZEKCIÓ: MÁSODLAGOS FIFO RÉTEG & DINAMIKUS "52x KOMBINÁLT" LABOR -->
+    <!-- =================================================================== -->
+    <section id="sec-4" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">04 / Másodlagos Staking Réteg</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">FIFO Jutalom Pool &amp; Dinamikus „52x Kombinált” Laboratórium</h2>
+      </div>
+
+      <!-- Jogosultság kártyák -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="vault-card rounded-2xl p-4 border-l-4" style="border-left-color: var(--dim);">
+          <div class="font-plex font-bold uppercase" style="color: var(--dim);">0 Aktív Meghívás = 0%</div>
+          <p class="mt-1" style="color: var(--dim);">Min. 100 $ VLT staking (80% FA Pool, 20% FIFO Jutalom Pool), 1 év zárolás. Kölyök-róka nélkül nincs FIFO kifizetés.</p>
+        </div>
+        <div class="vault-card rounded-2xl p-4 border-l-4" style="border-left-color: var(--ember);">
+          <div class="font-plex font-bold uppercase" style="color: var(--ember);">1 Aktív Meghívás = 20%</div>
+          <p class="mt-1" style="color: var(--text);">Kizárólag az <strong>1 éves lekötési idő lejárta után</strong> válik elérhetővé, amennyiben a FIFO Jutalom Poolban van fedezet.</p>
+        </div>
+        <div class="vault-card rounded-2xl p-4 border-l-4" style="border-left-color: var(--accent2);">
+          <div class="font-plex font-bold uppercase" style="color: var(--accent2);">2+ Aktív Meghívás = 100% FIFO</div>
+          <p class="mt-1" style="color: var(--text);">Teljes FIFO sorbanállás (korai belépőknek 1 év várakozás nélkül is kifizethető, miközben a VLT 1 évig eladhatatlan).</p>
+        </div>
+      </div>
+
+      <!-- 3 Választható Mód -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <button onclick="setLabMode('pro')" id="lab-m-pro" class="text-left vault-card rounded-2xl p-4 transition">
+          <div class="font-plex text-[11px] font-bold uppercase" style="color: var(--accent2);">Mód A &bull; Pro-ciklikus</div>
+          <div class="font-cinzel font-bold text-sm mt-0.5" style="color: var(--text);">Fedezeti Ráta Vezérelt</div>
+          <p class="text-xs mt-1" style="color: var(--dim);">Magas FA Pool fedezetnél 10x / 52x-re kapcsol, alacsonyabbnál 5,2x-re.</p>
+        </button>
+        <button onclick="setLabMode('anti')" id="lab-m-anti" class="text-left vault-card rounded-2xl p-4 transition">
+          <div class="font-plex text-[11px] font-bold uppercase" style="color: var(--ember);">Mód B &bull; Anti-ciklikus</div>
+          <div class="font-cinzel font-bold text-sm mt-0.5" style="color: var(--text);">FOMO-élénkítő Kapcsoló</div>
+          <p class="text-xs mt-1" style="color: var(--dim);">Lassuló beáramlásnál kapcsolja be az ösztönző szorzót új hullám indításához.</p>
+        </button>
+        <button onclick="setLabMode('hybrid')" id="lab-m-hybrid" class="text-left vault-card vault-active rounded-2xl p-4 transition">
+          <div class="font-plex text-[11px] font-bold uppercase" style="color: var(--accent2);">Mód C &bull; Hibrid + 52x Pool (Ajánlott)</div>
+          <div class="font-cinzel font-bold text-sm mt-0.5" style="color: var(--text);">Korai 52x &rarr; 5,2x–10x + 52x Pool</div>
+          <p class="text-xs mt-1" style="color: var(--dim);">Korai belépőknek 52x, utána 5,2x–10x; újabb 52x kör csak az elkülönített 52x Pool feltöltésekor indul.</p>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-5 vault-card rounded-2xl p-5 space-y-3.5">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span style="color: var(--dim);">Fedezeti ráta küszöb (10x váltás)</span><span id="lbl-l4-cov" class="font-plex font-bold" style="color: var(--accent2);">130%</span></div>
+            <input id="inp-l4-cov" type="range" min="105" max="200" step="5" value="130" oninput="updateSec4Lab()">
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span style="color: var(--dim);">Havi beáramlási küszöb (Mód B)</span><span id="lbl-l4-inf" class="font-plex font-bold" style="color: var(--ember);">15 000 $</span></div>
+            <input id="inp-l4-inf" type="range" min="3000" max="80000" step="1000" value="15000" oninput="updateSec4Lab()">
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span style="color: var(--dim);">52x Pool aktiválási célösszeg</span><span id="lbl-l4-p52" class="font-plex font-bold" style="color: var(--accent);">25 000 $</span></div>
+            <input id="inp-l4-p52" type="range" min="5000" max="120000" step="5000" value="25000" oninput="updateSec4Lab()">
+          </div>
+          <div class="p-3 rounded-xl bg-black/35 border text-[11px] leading-relaxed" style="border-color: var(--border); color: var(--dim);">
+            <strong style="color: var(--accent2);">Blokkolásmentes Mérföldköves Kifizetés (52x = 5 200 $):</strong><br>
+            1. kör: <strong>1x (100 $)</strong> &rarr; 2. kör: <strong>+2,2x (320 $-ig)</strong> &rarr; 3. kör: <strong>+2x (520 $-ig)</strong> &rarr; 4. kör+: ütemezett részletek <strong>52x-ig</strong>.
+          </div>
+        </div>
+
+        <div class="xl:col-span-7 vault-card rounded-2xl p-5">
+          <div class="h-56"><canvas id="chart-sec4-lab"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. SZEKCIÓ: MERCHANT FOX TŐKEELSZIGETELÉS & EXIT BOT SÁVOS TÁRCA    -->
+    <!-- =================================================================== -->
+    <section id="sec-5" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">05 / Merchant Fox &amp; TT Pool Sávos Visszaosztás</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">Merchant Fox Tőkeelszigetelés &amp; EXIT Bot Sávos Tárca</h2>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-5 vault-card rounded-2xl p-6 space-y-4">
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">TT Pool-ba érkező kumulált összeg</span>
+              <span id="lbl-s5-inflow" class="font-plex font-bold" style="color: var(--accent2);">250 000 $</span>
+            </div>
+            <input id="inp-s5-inflow" type="range" min="20000" max="1000000" step="10000" value="250000" oninput="updateSec5Calc()">
+            <p class="text-[11px]" style="color: var(--dim);">
+              250 000 $-ig <strong>80% (200k$)</strong> automatikusan a <strong>Merchant Fox</strong> tárcába kerül, <strong>20% (50k$)</strong> a <strong>TT</strong> tárcába; 250k$ felett 100% TT.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/35 border" style="border-color: var(--border);">
+              <div style="color: var(--dim);">Merchant Fox Tárca</div>
+              <div id="out-s5-fox" class="font-plex text-base font-bold mt-0.5" style="color: var(--accent2);">200 000 $</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/35 border" style="border-color: var(--border);">
+              <div style="color: var(--dim);">TT (Tulajdonos Tárca)</div>
+              <div id="out-s5-tt250" class="font-plex text-base font-bold mt-0.5" style="color: var(--text);">50 000 $</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t" style="border-color: var(--border);">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">EXIT Bot kumulált nyereség-kiutalás</span>
+              <span id="lbl-s5-exit" class="font-plex font-bold" style="color: var(--ember);">12 000 000 $</span>
+            </div>
+            <input id="inp-s5-exit" type="range" min="100000" max="30000000" step="100000" value="12000000" oninput="updateSec5Calc()">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">80% közvetlen Poolokba (60/40):</span>
+              <span id="out-s5-ex80" class="font-plex font-bold" style="color: var(--accent2);">9 600 000 $</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--dim);">20% TT Pool sávos elosztásba:</span>
+              <span id="out-s5-ex20" class="font-plex font-bold" style="color: var(--ember);">2 400 000 $</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-7 vault-card rounded-2xl p-6 space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead style="border-bottom: 1px solid var(--border); color: var(--accent2);" class="font-plex uppercase text-[11px]">
+                <tr>
+                  <th class="pb-2">TT Pool Sáv (20%-os keret)</th>
+                  <th class="pb-2 text-right">TT %</th>
+                  <th class="pb-2 text-right">Pool %</th>
+                  <th class="pb-2 text-right">Sáv összeg</th>
+                  <th class="pb-2 text-right">TT (Tulaj)</th>
+                  <th class="pb-2 text-right">Poolokba</th>
+                </tr>
+              </thead>
+              <tbody id="s5-tbody" class="divide-y divide-white/5 font-plex"></tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/35">
+              <div style="color: var(--dim);">Sávos TT Poolból TT Tárcába:</div>
+              <div id="out-s5-tt-net" class="font-plex text-base font-bold mt-0.5" style="color: var(--ember);">1 560 000 $</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/35">
+              <div style="color: var(--dim);">Összesen Poolokba (80% + sávos):</div>
+              <div id="out-s5-pools-net" class="font-plex text-base font-bold mt-0.5" style="color: var(--accent2);">10 440 000 $</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. SZEKCIÓ: TELJES INTEGRÁLT ÖKOSZISZTÉMA SZIMULÁTOR (12–72 HÓNAP)   -->
+    <!-- =================================================================== -->
+    <section id="sec-6" class="space-y-8 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">06 / Teljes Ökoszisztéma Előrejelzés</span>
+          <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">Integrált Ökoszisztéma Szimulátor (12–72 Hónap)</h2>
+        </div>
+        <button onclick="toggleEcoLog()" id="btn-eco-log" class="self-start sm:self-auto px-3.5 py-2 rounded-xl font-plex text-xs font-semibold border transition" style="border-color: var(--border-strong); color: var(--accent2);">
+          Árfolyam skála: Logaritmikus
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-4 vault-card rounded-2xl p-5 space-y-4">
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold block" style="color: var(--dim);">Időtáv (12–72 hónap)</span>
+            <div class="grid grid-cols-3 gap-1.5 font-plex">
+              <button onclick="setEcoHorizon(12)" id="eh-12" class="eh-btn py-1.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5">12 hó</button>
+              <button onclick="setEcoHorizon(24)" id="eh-24" class="eh-btn py-1.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5">24 hó</button>
+              <button onclick="setEcoHorizon(36)" id="eh-36" class="eh-btn py-1.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5">36 hó</button>
+              <button onclick="setEcoHorizon(48)" id="eh-48" class="eh-btn py-1.5 rounded-xl text-xs font-bold border vault-active">48 hó</button>
+              <button onclick="setEcoHorizon(60)" id="eh-60" class="eh-btn py-1.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5">60 hó</button>
+              <button onclick="setEcoHorizon(72)" id="eh-72" class="eh-btn py-1.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5">72 hó</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
+            <div class="flex justify-between text-xs"><span style="color: var(--dim);">Induló árfolyam</span><span id="lbl-eco-tpd" class="font-plex font-bold" style="color: var(--accent2);">1 000 VLT / 1$</span></div>
+            <div class="grid grid-cols-4 gap-1.5 font-plex">
+              <button onclick="setEcoTpd(100000)" id="et-100k" class="et-btn py-1.5 rounded-lg text-[10px] border border-white/10 bg-white/5">100k/1$</button>
+              <button onclick="setEcoTpd(10000)" id="et-10k" class="et-btn py-1.5 rounded-lg text-[10px] border border-white/10 bg-white/5">10k/1$</button>
+              <button onclick="setEcoTpd(1000)" id="et-1k" class="et-btn py-1.5 rounded-lg text-[10px] border vault-active">1k/1$</button>
+              <button onclick="setEcoTpd(100)" id="et-100" class="et-btn py-1.5 rounded-lg text-[10px] border border-white/10 bg-white/5">100/1$</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border);">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">1. havi új belépők</span><span id="lbl-eco-u0" class="font-plex font-bold" style="color: var(--text);">50 fő</span></div>
+              <input id="inp-eco-u0" type="range" min="10" max="500" step="10" value="50" oninput="runEcoSim()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">Havi növekedési ütem</span><span id="lbl-eco-gr" class="font-plex font-bold" style="color: var(--accent2);">+18% / hó</span></div>
+              <input id="inp-eco-gr" type="range" min="2" max="45" step="1" value="18" oninput="runEcoSim()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">EXIT Bot havi realizált nyereség</span><span id="lbl-eco-ex" class="font-plex font-bold" style="color: var(--ember);">20 000 $ / hó</span></div>
+              <input id="inp-eco-ex" type="range" min="0" max="250000" step="5000" value="20000" oninput="runEcoSim()">
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-8 space-y-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">Záró VLT Árfolyam</div>
+              <div id="kpi-e-price" class="font-plex text-lg font-bold mt-0.5" style="color: var(--text);">0,0010 $</div>
+              <div id="kpi-e-mult" class="font-plex text-[11px]" style="color: var(--accent2);">1x</div>
+            </div>
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">FA Pool (Fedezeti Alap)</div>
+              <div id="kpi-e-pool" class="font-plex text-lg font-bold mt-0.5" style="color: var(--accent2);">0 $</div>
+              <div id="kpi-e-liab" class="font-plex text-[11px]" style="color: var(--dim);">Kötel.: 0 $</div>
+            </div>
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">Merchant Fox / TT Tárca</div>
+              <div id="kpi-e-bot" class="font-plex text-base font-bold mt-0.5" style="color: var(--ember);">0 $ / 0 $</div>
+              <div class="text-[11px]" style="color: var(--dim);">250k$ + EXIT sáv</div>
+            </div>
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">FIFO + 52x Pool / Burn</div>
+              <div id="kpi-e-fifo" class="font-plex text-base font-bold mt-0.5" style="color: var(--text);">0 $</div>
+              <div id="kpi-e-burn" class="font-plex text-[11px]" style="color: var(--accent);">Burn: 0 VLT</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="vault-card rounded-2xl p-4"><h4 class="font-cinzel text-xs font-bold mb-2">1. VLT Árfolyam ($) &amp; Padlóár (&minus;20%)</h4><div class="h-48"><canvas id="ce-1"></canvas></div></div>
+            <div class="vault-card rounded-2xl p-4"><h4 class="font-cinzel text-xs font-bold mb-2">2. FA Pool vs. Visszavásárlási Kötelezettség ($)</h4><div class="h-48"><canvas id="ce-2"></canvas></div></div>
+            <div class="vault-card rounded-2xl p-4"><h4 class="font-cinzel text-xs font-bold mb-2">3. Merchant Fox Tárca vs. TT Tárca ($)</h4><div class="h-48"><canvas id="ce-3"></canvas></div></div>
+            <div class="vault-card rounded-2xl p-4"><h4 class="font-cinzel text-xs font-bold mb-2">4. FIFO + 52x Pool ($) &amp; VLT Burn (db)</h4><div class="h-48"><canvas id="ce-4"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs" style="color: var(--dim);">Makro szimuláció havi idősorának exportálása:</span>
+        <button onclick="exportEcoCSV()" class="px-4 py-2 rounded-xl font-plex text-xs font-bold border transition hover:bg-white/5" style="border-color: var(--accent2); color: var(--accent2);">
+          &#11015; Makro CSV Letöltés
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SZEKCIÓ: VIRÁLIS CSATLAKOZÁSI LÁNC & VIRTUÁLIS TÁRCA GENERÁTOR   -->
+    <!-- =================================================================== -->
+    <section id="sec-7" class="space-y-8 scroll-mt-24">
+      <div>
+        <span class="font-plex text-xs tracking-[0.24em] uppercase font-semibold" style="color: var(--accent);">07 / 3–5 Éves Virális FOMO &amp; Falka-Láncolat</span>
+        <h2 class="font-cinzel font-bold text-2xl sm:text-4xl mt-1" style="color: var(--text);">Virális Csatlakozási Lánc &amp; Virtuális Tárca Generátor</h2>
+        <p class="text-sm max-w-3xl mt-2" style="color: var(--dim);">
+          S-görbés virális FOMO-gyorsulás az 500–2000 fős kritikus tömeg elérése után, majd érett lassulás a 3–5. évre — külön mérve az <strong style="color: var(--text);">Új egyedi belépőket</strong> és a <strong style="color: var(--accent2);">Régi tagok automatikus újrabefizetéseit (Re-entry)</strong>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Bal: Beállítások -->
+        <div class="xl:col-span-4 vault-card rounded-2xl p-5 space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold" style="color: var(--text);">Időtáv (3–5 év / 12–72 hó)</span>
+              <span id="lbl-v-months" class="font-plex font-bold" style="color: var(--accent2);">48 hó (4 év)</span>
+            </div>
+            <div class="grid grid-cols-6 gap-1 font-plex">
+              <button onclick="setViralMonths(12)" id="vm-12" class="vm-btn py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/5">12</button>
+              <button onclick="setViralMonths(24)" id="vm-24" class="vm-btn py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/5">24</button>
+              <button onclick="setViralMonths(36)" id="vm-36" class="vm-btn py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/5">36</button>
+              <button onclick="setViralMonths(48)" id="vm-48" class="vm-btn py-1.5 rounded-lg text-[11px] border vault-active font-bold">48</button>
+              <button onclick="setViralMonths(60)" id="vm-60" class="vm-btn py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/5">60</button>
+              <button onclick="setViralMonths(72)" id="vm-72" class="vm-btn py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/5">72</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border);">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">1. hónap induló csatlakozók</span><span id="lbl-v-init" class="font-plex font-bold" style="color: var(--text);">12 fő</span></div>
+              <input id="inp-v-init" type="range" min="4" max="100" step="2" value="12" oninput="updateViralLabels()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">Kezdeti havi növekedés</span><span id="lbl-v-growth" class="font-plex font-bold" style="color: var(--accent2);">+50% / hó</span></div>
+              <input id="inp-v-growth" type="range" min="20" max="150" step="5" value="50" oninput="updateViralLabels()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">FOMO kritikus tömeg pont</span><span id="lbl-v-fomo-pt" class="font-plex font-bold" style="color: var(--ember);">1 000 fő</span></div>
+              <input id="inp-v-fomo-pt" type="range" min="500" max="2000" step="100" value="1000" oninput="updateViralLabels()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">FOMO gyorsulási szorzó</span><span id="lbl-v-fomo-mult" class="font-plex font-bold" style="color: var(--accent);">1,8x</span></div>
+              <input id="inp-v-fomo-mult" type="range" min="1.2" max="2.5" step="0.1" value="1.8" oninput="updateViralLabels()">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">Érett S-görbe telítődési plafon</span><span id="lbl-v-cap" class="font-plex font-bold" style="color: var(--text);">250 000 fő</span></div>
+              <input id="inp-v-cap" type="range" min="25000" max="1000000" step="25000" value="250000" oninput="updateViralLabels()">
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color: var(--border);">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">Automatikus Re-entry arány</span><span id="lbl-v-rejoin" class="font-plex font-bold" style="color: var(--accent2);">95%</span></div>
+              <input id="inp-v-rejoin" type="range" min="0" max="100" step="1" value="95" oninput="updateViralLabels()">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs block" style="color: var(--dim);">Újrabefizetés időpontja (sor végére állás)</label>
+              <select id="inp-v-repoint" class="w-full rounded-xl px-3 py-2 text-xs font-semibold border bg-black/50" style="border-color: var(--border); color: var(--text);">
+                <option value="instant100" selected>Rögtön (100$ / 1x tőkevisszatérítéskor)</option>
+                <option value="mid">Köztes részletnél (3,2x mérföldkőnél)</option>
+                <option value="end">Végén (teljes 5,2x–10x–52x kifizetéskor)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color: var(--border);">
+            <div class="grid grid-cols-3 gap-2 text-[11px] font-plex">
+              <div>
+                <div class="flex justify-between"><span>2 kölyök</span><span id="lbl-v-d2" style="color: var(--accent2);">75%</span></div>
+                <input id="inp-v-d2" type="range" min="40" max="95" step="5" value="75" oninput="updateViralLabels()">
+              </div>
+              <div>
+                <div class="flex justify-between"><span>1 kölyök</span><span id="lbl-v-d1" style="color: var(--ember);">20%</span></div>
+                <input id="inp-v-d1" type="range" min="0" max="50" step="5" value="20" oninput="updateViralLabels()">
+              </div>
+              <div>
+                <div class="flex justify-between"><span>0 kölyök</span><span id="lbl-v-d0">5%</span></div>
+                <input id="inp-v-d0" type="range" min="0" max="30" step="1" value="5" oninput="updateViralLabels()">
+              </div>
+            </div>
+
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between text-xs"><span style="color: var(--dim);">Al-tárca keretösszeg (5 000 $-os belépőknél)</span><span id="lbl-v-subcap" class="font-plex font-bold" style="color: var(--accent2);">500 $</span></div>
+              <input id="inp-v-subcap" type="range" min="100" max="2000" step="100" value="500" oninput="updateViralLabels()">
+            </div>
+          </div>
+
+          <button onclick="runViralChainSimulation()" class="w-full py-3.5 px-5 rounded-2xl font-cinzel text-sm font-black tracking-wider uppercase shadow-xl transition hover:opacity-95 cursor-pointer" style="background: linear-gradient(90deg, var(--accent), var(--accent2)); color: var(--bg);">
+            &#9654; Szimuláljunk!
+          </button>
+        </div>
+
+        <!-- Jobb: KPI-k, 2 Kiemelt Grafikon & MD/CSV/JSON Export -->
+        <div class="xl:col-span-8 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">1. Új Egyedi Belépők (<span class="v-mo-lbl">48</span> hó)</div>
+              <div id="kpi-v-newu" class="font-plex text-xl font-bold mt-0.5" style="color: var(--text);">0 fő</div>
+              <div id="kpi-v-fomo-mo" class="font-plex text-[11px]" style="color: var(--accent2);">FOMO berobbanás: -</div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">2. Régi Tagok Re-entry Száma</div>
+              <div id="kpi-v-rejoinu" class="font-plex text-xl font-bold mt-0.5" style="color: var(--accent2);">0 db</div>
+              <div id="kpi-v-rejoin-share" class="font-plex text-[11px]" style="color: var(--dim);">Forgalom aránya: 0%</div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">3. Új Belépők USD Volumene</div>
+              <div id="kpi-v-newusd" class="font-plex text-xl font-bold mt-0.5" style="color: var(--text);">0 $</div>
+              <div id="kpi-v-subw" class="font-plex text-[11px]" style="color: var(--ember);">Auto al-tárcák: 0 db</div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">4. Régi Tagok Re-entry USD</div>
+              <div id="kpi-v-reusd" class="font-plex text-xl font-bold mt-0.5" style="color: var(--accent2);">0 $</div>
+              <div id="kpi-v-totusd" class="font-plex text-[11px]" style="color: var(--dim);">Össz. befizetés: 0 $</div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">5. Kifizetett FIFO Jutalmak</div>
+              <div id="kpi-v-paid" class="font-plex text-xl font-bold mt-0.5" style="color: var(--ember);">0 $</div>
+              <div id="kpi-v-poolbal" class="font-plex text-[11px]" style="color: var(--dim);">Záró FIFO Pool: 0 $</div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-4">
+              <div class="text-[11px]" style="color: var(--dim);">6. FA Poolba Áramlott (80%)</div>
+              <div id="kpi-v-backing" class="font-plex text-xl font-bold mt-0.5" style="color: var(--accent2);">0 $</div>
+              <div id="kpi-v-elig2" class="font-plex text-[11px]" style="color: var(--dim);">2+ kölykös arány: 0%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="vault-card rounded-2xl p-5">
+              <h4 class="font-cinzel text-xs sm:text-sm font-bold mb-1">1. Új Belépők vs. Régi Re-entry (Fő / Hó)</h4>
+              <p class="text-[11px] mb-3" style="color: var(--dim);">A virális S-görbe és az automatikus visszaforgatás külön bontva</p>
+              <div class="h-60"><canvas id="cv-chart-users"></canvas></div>
+            </div>
+
+            <div class="vault-card rounded-2xl p-5">
+              <h4 class="font-cinzel text-xs sm:text-sm font-bold mb-1">2. FIFO Pool Egyenleg vs. Kifizetett Jutalmak ($)</h4>
+              <p class="text-[11px] mb-3" style="color: var(--dim);">Kumulált FIFO Pool források és kifizetett jutalmak alakulása</p>
+              <div class="h-60"><canvas id="cv-chart-pool"></canvas></div>
+            </div>
+          </div>
+
+          <!-- MD / CSV / JSON Export sáv -->
+          <div class="vault-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-cinzel text-sm font-bold" style="color: var(--text);">Elemzési Eredmények Exportálása</h4>
+              <p class="text-xs" style="color: var(--dim);">Töltsd le a 3–5 éves idősort, az Új vs. Re-entry bontást és a generált VLT tárcákat:</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-plex text-xs">
+              <button onclick="downloadViralMarkdown()" class="px-3.5 py-2 rounded-xl font-bold border hover:bg-white/5 transition" style="border-color: var(--accent2); color: var(--accent2);">
+                &#11015; Markdown (.md)
+              </button>
+              <button onclick="downloadViralCSV()" class="px-3.5 py-2 rounded-xl font-bold border hover:bg-white/5 transition" style="border-color: var(--ember); color: var(--ember);">
+                &#11015; CSV (.csv)
+              </button>
+              <button onclick="downloadViralJSON()" class="px-3.5 py-2 rounded-xl font-bold border hover:bg-white/5 transition" style="border-color: var(--accent); color: var(--accent);">
+                &#11015; JSON (.json)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Virtuális Tárca-Láncolat Táblázat & Fa-nézet -->
+      <div class="vault-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-cinzel text-base font-bold" style="color: var(--text);">Virtuális Falka Tárca-Láncolat (<span id="v-wallet-count">0</span> minta tárca)</h3>
+            <p class="text-xs" style="color: var(--dim);">Egyedi VLT-XXXX azonosítók, szülő-kölyök kapcsolatok, 5 000 $-os keretfeltöltött al-tárcák és Re-entry ciklusok.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="v-w-search" type="text" placeholder="Keresés (pl. VLT-0001)..." oninput="renderVirtualWallets()" class="rounded-xl px-3 py-1.5 text-xs border bg-black/50" style="border-color: var(--border); color: var(--text);">
+            <select id="v-w-filter" onchange="renderVirtualWallets()" class="rounded-xl px-2.5 py-1.5 text-xs font-semibold border bg-black/50" style="border-color: var(--border); color: var(--text);">
+              <option value="all">Minden tárca</option>
+              <option value="2">2+ kölyök (100% FIFO)</option>
+              <option value="1">1 kölyök (20% / 1 év)</option>
+              <option value="0">0 kölyök (0%)</option>
+              <option value="sub">Keret-feltöltött al-tárcák</option>
+              <option value="reentry">Újracsatlakozott (Re-entry)</option>
+            </select>
+            <button onclick="setWalletView('table')" id="vw-btn-table" class="px-3 py-1.5 rounded-xl font-plex text-xs font-bold border vault-active">Táblázat</button>
+            <button onclick="setWalletView('tree')" id="vw-btn-tree" class="px-3 py-1.5 rounded-xl font-plex text-xs font-bold border border-white/10 bg-white/5">Falka-fa Nézet</button>
+          </div>
+        </div>
+
+        <div id="vw-table-box" class="overflow-x-auto max-h-96 border rounded-xl" style="border-color: var(--border);">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="font-plex uppercase text-[11px] sticky top-0 z-10" style="background: var(--card-solid); color: var(--accent2);">
+              <tr>
+                <th class="px-3 py-2.5">Tárca ID</th>
+                <th class="px-3 py-2.5">Vezérróka (Szülő)</th>
+                <th class="px-3 py-2.5 text-center">Kölykök (Meghívott)</th>
+                <th class="px-3 py-2.5 text-right">Befizetett</th>
+                <th class="px-3 py-2.5 text-right">Kifizetett</th>
+                <th class="px-3 py-2.5 text-center">Ciklus</th>
+                <th class="px-3 py-2.5">Státusz</th>
+              </tr>
+            </thead>
+            <tbody id="vw-tbody" class="divide-y divide-white/5 font-plex"></tbody>
+          </table>
+        </div>
+
+        <div id="vw-tree-box" class="hidden max-h-96 overflow-y-auto space-y-2 font-plex text-xs p-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t py-8 mt-12 text-center font-plex text-[11px] tracking-[0.22em] uppercase" style="border-color: var(--border); color: var(--dim);">
+    VULPES VAULT (VLT) &times; MERCHANT FOX &bull; SOLANA SPL / TOKEN-2022 &bull; FEHÉR KÖNYV v6.0
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT MOTOR (100% KLIENSOLDALI, CHART.JS, HIBAMENTES)            -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // FORMÁZÓK & SEGÉDFÜGGVÉNYEK
+    // =========================================================================
+    const fmtInt = (n) => (!isFinite(n) || isNaN(n)) ? '0' : Math.round(n).toLocaleString('hu-HU');
+    const fmtUsd = (n) => fmtInt(n) + ' $';
+    const fmtDec = (n, d = 1) => (!isFinite(n) || isNaN(n)) ? '0' : n.toLocaleString('hu-HU', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fmtPrice = (p) => {
+      if (!isFinite(p) || isNaN(p) || p <= 0) return '0,0000 $';
+      if (p < 0.0001) return p.toLocaleString('hu-HU', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) + ' $';
+      if (p < 0.01) return p.toLocaleString('hu-HU', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' $';
+      if (p < 10) return p.toLocaleString('hu-HU', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' $';
+      return p.toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+    };
+
+    function getThemeColors() {
+      const isSolana = document.body.dataset.theme === 'b';
+      return isSolana
+        ? { c1: '#14F195', c2: '#7C3AED', c3: '#9945FF', c4: '#38BDF8', grid: 'rgba(255,255,255,0.06)', tick: '#948DB5' }
+        : { c1: '#D9A441', c2: '#E23B2E', c3: '#FF8A3D', c4: '#F5EDE0', grid: 'rgba(217,164,65,0.10)', tick: '#9C8E9E' };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3000);
+    }
+
+    // =========================================================================
+    // TÉMA VÁLTÓ (TÉMA A: VULPES VAULT <-> TÉMA B: SOLANA)
+    // =========================================================================
+    function toggleTheme() {
+      const b = document.body;
+      const next = b.dataset.theme === 'b' ? 'a' : 'b';
+      b.dataset.theme = next;
+
+      document.getElementById('lbl-theme-a').style.color = next === 'a' ? 'var(--accent2)' : 'var(--dim)';
+      document.getElementById('lbl-theme-b').style.color = next === 'b' ? 'var(--accent2)' : 'var(--dim)';
+
+      // Chartok újrarajzolása az új téma színeivel
+      updateSec4Lab();
+      runEcoSim();
+      if (viralSeries.length) renderViralCharts(viralSeries);
+      showToast(next === 'a' ? 'Téma A: Vulpes Vault (Obszidián & Arany)' : 'Téma B: Solana (Mély Űr & SOL Zöld)');
+    }
+
+    // =========================================================================
+    // ROTÁLÓDÓ RÓKA-MOTTÓK (MIND A 12 ELFOGADOTT SZÖVEG)
+    // =========================================================================
+    const foxQuotes = [
+      '„A róka okos, nem hangos.”',
+      '„A falka mindenkié, aki épít.”',
+      '„Mém, de egyenes háttal.”',
+      '„A számok magukért beszélnek — minden bevétel, fedezet és égetés nyomon követhető.”',
+      '„Nincs üres ígéret: a matematika, a fedezeti poolok és a zárolási szabályok tartják az egyensúlyt.”',
+      '„Tiszta szabályok, átlátható poolok — a rendszer akkor is dolgozik, amikor te alszol.”',
+      '„Minden szikra szűkíti a kínálatot, minden kör erősíti a fedezetet.”',
+      '„A kínálat fogy, a falka gyarapszik.”',
+      '„Kevesebb token a piacon, erősebb alap a tárcában.”',
+      '„Előbb az alap és a fedezet, utána a defláció.”',
+      '„Valós haszonból építünk, a felesleget pedig elégetjük.”',
+      '„Építsünk falkát, szűkítsük a kínálatot.”'
+    ];
+    let quoteIdx = 0;
+
+    function nextFoxQuote() {
+      quoteIdx = (quoteIdx + 1) % foxQuotes.length;
+      const el = document.getElementById('fox-quote-text');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = foxQuotes[quoteIdx];
+        document.getElementById('quote-index').textContent = String(quoteIdx + 1);
+        el.style.opacity = '1';
+      }, 180);
+    }
+
+    // =========================================================================
+    // 1. SZEKCIÓ: INTERAKTÍV RÓKAFAROK BURN/MINT MÉRŐ (40 Mrd - 100 Mrd - 160 Mrd)
+    // =========================================================================
+    function setTailSupply(billions) {
+      document.getElementById('inp-tail-supply').value = billions;
+      updateFoxTailMeter();
+    }
+
+    function updateFoxTailMeter() {
+      const valB = parseFloat(document.getElementById('inp-tail-supply').value) || 100;
+      const ratio = (valB - 40) / 120; // 0.0 (40 Mrd) -> 0.5 (100 Mrd) -> 1.0 (160 Mrd)
+
+      document.getElementById('lbl-tail-supply').textContent = `${fmtInt(valB * 1000000000)} VLT`;
+
+      const burnRoom = valB - 40;
+      const mintRoom = 160 - valB;
+      document.getElementById('out-burn-room').textContent = `${fmtDec(burnRoom, 1)} Mrd VLT (${fmtDec((burnRoom / 120) * 100, 1)}%)`;
+      document.getElementById('out-mint-room').textContent = `${fmtDec(mintRoom, 1)} Mrd VLT (${fmtDec((mintRoom / 120) * 100, 1)}%)`;
+
+      const badge = document.getElementById('tail-zone-badge');
+      if (valB < 100) {
+        badge.textContent = `DEFLÁCIÓS ZÓNA (−${100 - valB} Mrd Burn)`;
+        badge.style.color = 'var(--accent)';
+      } else if (valB > 100) {
+        badge.textContent = `EXPANZIÓS ZÓNA (+${valB - 100} Mrd Mint)`;
+        badge.style.color = '#14F195';
+      } else {
+        badge.textContent = 'NYITÓ EGYENSÚLY (50%)';
+        badge.style.color = 'var(--accent2)';
+      }
+
+      // SVG rókafarok hosszának dinamikus skálázása (x = 185 .. 595)
+      const tipX = 185 + ratio * 410;
+      const ctrl1X = 165 + (tipX - 165) * 0.35;
+      const ctrl2X = 165 + (tipX - 165) * 0.72;
+      const topY = 104 - ratio * 48;
+      const botY = 128 + ratio * 18;
+      const tipY = 108 - ratio * 14;
+
+      const tailPath = document.getElementById('svg-fox-tail');
+      const tipPath = document.getElementById('svg-fox-tail-tip');
+      if (tailPath && tipPath) {
+        tailPath.setAttribute('d', `M 165 112 C ${ctrl1X} ${topY}, ${ctrl2X} ${topY - 6}, ${tipX} ${tipY} C ${ctrl2X} ${botY}, ${ctrl1X} ${botY}, 165 124 Z`);
+        const baseTipX = Math.max(175, tipX - 36);
+        tipPath.setAttribute('d', `M ${baseTipX} ${tipY - 10} L ${tipX} ${tipY} L ${baseTipX + 2} ${tipY + 12} Z`);
+
+        document.getElementById('spark-1').setAttribute('cx', tipX + 8);
+        document.getElementById('spark-1').setAttribute('cy', tipY - 9);
+        document.getElementById('spark-2').setAttribute('cx', tipX + 18);
+        document.getElementById('spark-2').setAttribute('cy', tipY + 3);
+        document.getElementById('spark-3').setAttribute('cx', tipX + 11);
+        document.getElementById('spark-3').setAttribute('cy', tipY + 13);
+      }
+    }
+
+    // =========================================================================
+    // 3. SZEKCIÓ: 80/20 KASZKÁD, TOKENES ELŐFIZETÉS BURN & 52x POOL
+    // =========================================================================
+    function updateSec3Calc() {
+      const amt = parseFloat(document.getElementById('inp-c3-amt').value) || 100;
+      const price = parseFloat(document.getElementById('inp-c3-price').value) || 0.001;
+      const tokPct = (parseFloat(document.getElementById('inp-c3-tokpct').value) || 0) / 100;
+      const p52Pct = (parseFloat(document.getElementById('inp-c3-52xpct').value) || 10) / 100;
+
+      document.getElementById('lbl-c3-amt').textContent = fmtUsd(amt);
+      document.getElementById('lbl-c3-price').textContent = fmtPrice(price);
+      document.getElementById('lbl-c3-tokpct').textContent = Math.round(tokPct * 100) + '%';
+      document.getElementById('lbl-c3-52xpct').textContent = Math.round(p52Pct * 100) + '%';
+
+      // Tokenes előfizetésnél az USDT ellenérték ugyanabba az elosztásba megy (80% TT Pool, 20% Poolok),
+      // magát a befizetett Tokent pedig 100%-ban elégetjük!
+      const tt80 = amt * 0.80;
+      const pool20 = amt * 0.20;
+      const fa60 = pool20 * 0.60;
+      const reward40 = pool20 * 0.40;
+      const p52Share = reward40 * p52Pct;
+      const jpFifoShare = reward40 - p52Share;
+
+      // Teljes VLT Burn = tokenes előfizetés 100%-a + a kaszkád kifizetésekhez kapcsolódó VLT burn
+      const subTokenBurnVlt = (amt * tokPct) / Math.max(0.000001, price);
+      const cascadeBurnVlt = (jpFifoShare * 0.80) / Math.max(0.000001, price);
+      const totalBurnVlt = subTokenBurnVlt + cascadeBurnVlt;
+
+      document.getElementById('out-c3-tt').textContent = fmtDec(tt80, 2) + ' $';
+      document.getElementById('out-c3-fa').textContent = fmtDec(fa60, 2) + ' $';
+      document.getElementById('out-c3-jp52').textContent = `${fmtDec(jpFifoShare, 2)} $ / ${fmtDec(p52Share, 2)} $`;
+      document.getElementById('out-c3-burn').textContent = fmtInt(totalBurnVlt) + ' VLT';
+
+      let rem = pool20;
+      const rows = [];
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const stay = rem * 0.80;
+        const up = rem * 0.20;
+        const txNeed = Math.max(1, Math.ceil(10 / Math.max(0.01, stay)));
+        const burnVlt = stay / Math.max(0.000001, price);
+        rows.push({ lvl, stay, up, txNeed, burnVlt });
+        rem = up;
+      }
+
+      document.getElementById('c3-tbody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-white/[0.03]">
+          <td class="py-2 font-sans font-semibold" style="color: var(--text);">${r.lvl}. szint</td>
+          <td class="py-2 text-right font-bold" style="color: var(--accent2);">${fmtDec(r.stay, 2)} $</td>
+          <td class="py-2 text-right" style="color: var(--dim);">${fmtDec(r.up, 2)} $</td>
+          <td class="py-2 text-right">${fmtInt(r.txNeed)} db</td>
+          <td class="py-2 text-right" style="color: var(--accent);">${fmtInt(r.burnVlt)} VLT</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. SZEKCIÓ: DINAMIKUS FIFO LABORATÓRIUM
+    // =========================================================================
+    let labMode = 'hybrid';
+    let chartSec4 = null;
+
+    function setLabMode(m) {
+      labMode = m;
+      ['pro', 'anti', 'hybrid'].forEach(x => {
+        const el = document.getElementById('lab-m-' + x);
+        el.classList.toggle('vault-active', x === m);
+      });
+      updateSec4Lab();
+    }
+
+    function updateSec4Lab() {
+      const covTh = parseFloat(document.getElementById('inp-l4-cov').value) || 130;
+      const infTh = parseFloat(document.getElementById('inp-l4-inf').value) || 15000;
+      const p52Goal = parseFloat(document.getElementById('inp-l4-p52').value) || 25000;
+
+      document.getElementById('lbl-l4-cov').textContent = covTh + '%';
+      document.getElementById('lbl-l4-inf').textContent = fmtUsd(infTh);
+      document.getElementById('lbl-l4-p52').textContent = fmtUsd(p52Goal);
+
+      const tc = getThemeColors();
+      const covArr = [112, 120, 128, 134, 140, 126, 122, 136, 144, 152, 158, 165];
+      const infArr = [5000, 8000, 12000, 20000, 26000, 10000, 9000, 19000, 28000, 36000, 44000, 52000];
+      let p52Acc = 0;
+
+      const series = covArr.map((c, i) => {
+        const inf = infArr[i];
+        p52Acc += inf * 0.16;
+        if (i === 0) return 52;
+        if (labMode === 'pro') return c >= covTh + 20 ? 52 : (c >= covTh ? 10 : 5.2);
+        if (labMode === 'anti') return inf < infTh * 0.6 ? 52 : (inf < infTh ? 10 : 5.2);
+        if (p52Acc >= p52Goal) { p52Acc = 0; return 52; }
+        return c >= covTh ? 10 : 5.2;
+      });
+
+      if (chartSec4) chartSec4.destroy();
+      chartSec4 = new Chart(document.getElementById('chart-sec4-lab'), {
+        type: 'bar',
+        data: {
+          labels: Array.from({ length: 12 }, (_, i) => (i + 1) + '. hó'),
+          datasets: [{
+            label: 'Aktív FIFO Szorzó (x)',
+            data: series,
+            backgroundColor: series.map(v => v === 52 ? tc.c1 : (v === 10 ? tc.c3 : tc.c2)),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 10 } } },
+            y: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } }, suggestedMax: 55 }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. SZEKCIÓ: MERCHANT FOX TŐKEELSZIGETELÉS & EXIT BOT SÁVOS TÁRCA
+    // =========================================================================
+    function compute250kSplit(inflow) {
+      const below = Math.min(inflow, 250000);
+      const above = Math.max(0, inflow - 250000);
+      return {
+        foxWallet: below * 0.80,
+        ttDirect: (below * 0.20) + above
+      };
+    }
+
+    function computeExitTierSplit(tier20Amt) {
+      const bands = [
+        { label: '0 – 1M $', min: 0, max: 1000000, ttRate: 1.00 },
+        { label: '1M – 5M $', min: 1000000, max: 5000000, ttRate: 0.40 },
+        { label: '5M – 10M $', min: 5000000, max: 10000000, ttRate: 0.20 },
+        { label: '10M – 20M $', min: 10000000, max: 20000000, ttRate: 0.04 },
+        { label: '20M $ felett', min: 20000000, max: Infinity, ttRate: 0.01 }
+      ];
+      let ttNet = 0;
+      let poolRecycled = 0;
+      const rows = bands.map(b => {
+        const portion = Math.max(0, Math.min(tier20Amt, b.max) - b.min);
+        const ttAmt = portion * b.ttRate;
+        const poolAmt = portion * (1 - b.ttRate);
+        ttNet += ttAmt;
+        poolRecycled += poolAmt;
+        return { ...b, portion, ttAmt, poolAmt };
+      });
+      return { ttNet, poolRecycled, rows };
+    }
+
+    function updateSec5Calc() {
+      const inf = parseFloat(document.getElementById('inp-s5-inflow').value) || 250000;
+      document.getElementById('lbl-s5-inflow').textContent = fmtUsd(inf);
+      const s250 = compute250kSplit(inf);
+      document.getElementById('out-s5-fox').textContent = fmtUsd(s250.foxWallet);
+      document.getElementById('out-s5-tt250').textContent = fmtUsd(s250.ttDirect);
+
+      const exCum = parseFloat(document.getElementById('inp-s5-exit').value) || 12000000;
+      document.getElementById('lbl-s5-exit').textContent = fmtUsd(exCum);
+      const p80 = exCum * 0.80;
+      const t20 = exCum * 0.20;
+      document.getElementById('out-s5-ex80').textContent = fmtUsd(p80);
+      document.getElementById('out-s5-ex20').textContent = fmtUsd(t20);
+
+      const ex = computeExitTierSplit(t20);
+      document.getElementById('out-s5-tt-net').textContent = fmtUsd(ex.ttNet);
+      document.getElementById('out-s5-pools-net').textContent = fmtUsd(p80 + ex.poolRecycled);
+
+      document.getElementById('s5-tbody').innerHTML = ex.rows.map(r => `
+        <tr class="${r.portion > 0 ? '' : 'opacity-45'}">
+          <td class="py-2 font-sans font-semibold" style="color: var(--text);">${r.label}</td>
+          <td class="py-2 text-right" style="color: var(--ember);">${Math.round(r.ttRate * 100)}%</td>
+          <td class="py-2 text-right" style="color: var(--accent2);">${Math.round((1 - r.ttRate) * 100)}%</td>
+          <td class="py-2 text-right">${fmtUsd(r.portion)}</td>
+          <td class="py-2 text-right font-bold" style="color: var(--ember);">${fmtUsd(r.ttAmt)}</td>
+          <td class="py-2 text-right" style="color: var(--accent2);">${fmtUsd(r.poolAmt)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. SZEKCIÓ: INTEGRÁLT ÖKOSZISZTÉMA SZIMULÁTOR (12–72 HÓNAP)
+    // =========================================================================
+    let ecoHorizon = 48;
+    let ecoTpd = 1000;
+    let ecoLog = true;
+    let ecoRows = [];
+    let ce1 = null, ce2 = null, ce3 = null, ce4 = null;
+
+    function setEcoHorizon(m) {
+      ecoHorizon = m;
+      document.querySelectorAll('.eh-btn').forEach(b => b.classList.remove('vault-active'));
+      document.getElementById('eh-' + m).classList.add('vault-active');
+      runEcoSim();
+    }
+
+    function setEcoTpd(tpd) {
+      ecoTpd = tpd;
+      const map = { 100000: 'et-100k', 10000: 'et-10k', 1000: 'et-1k', 100: 'et-100' };
+      document.querySelectorAll('.et-btn').forEach(b => b.classList.remove('vault-active'));
+      if (map[tpd]) document.getElementById(map[tpd]).classList.add('vault-active');
+      runEcoSim();
+    }
+
+    function toggleEcoLog() {
+      ecoLog = !ecoLog;
+      document.getElementById('btn-eco-log').textContent = ecoLog ? 'Árfolyam skála: Logaritmikus' : 'Árfolyam skála: Lineáris';
+      runEcoSim();
+    }
+
+    function runEcoSim() {
+      const initPrice = 1 / ecoTpd;
+      const u0 = parseFloat(document.getElementById('inp-eco-u0').value) || 50;
+      const gr = (parseFloat(document.getElementById('inp-eco-gr').value) || 18) / 100;
+      const exM = parseFloat(document.getElementById('inp-eco-ex').value) || 20000;
+      const p52Share = (parseFloat(document.getElementById('inp-c3-52xpct').value) || 10) / 100;
+
+      document.getElementById('lbl-eco-tpd').textContent = `${fmtInt(ecoTpd)} VLT / 1$`;
+      document.getElementById('lbl-eco-u0').textContent = `${fmtInt(u0)} fő`;
+      document.getElementById('lbl-eco-gr').textContent = `+${Math.round(gr * 100)}% / hó`;
+      document.getElementById('lbl-eco-ex').textContent = `${fmtUsd(exM)} / hó`;
+
+      // Nyitó kínálat = 100 Mrd VLT (félúton a 40 Mrd padló és a 160 Mrd plafon között)
+      const minFloor = 40000000000;
+      const maxCap = 160000000000;
+      let supply = 100000000000;
+      let totalBurned = 0;
+      let staked = 0;
+      let price = initPrice;
+
+      let activeUsers = 0;
+      let faPool = 0;
+      let liability = 0;
+      let fifoPool = 0;
+      let pool52x = 0;
+      let cumTtPoolIn = 0;
+      let cumExitRaw = 0;
+      let prevExitRec = 0;
+
+      const rows = [];
+      for (let m = 1; m <= ecoHorizon; m++) {
+        const effGr = gr * Math.max(0.15, 1 - (m / (ecoHorizon * 1.35)));
+        const newU = m === 1 ? u0 : Math.round(activeUsers * effGr * 0.45 + u0);
+        activeUsers = Math.round(activeUsers * 0.97) + newU;
+
+        const botStakers = Math.round(newU * 0.25);
+        const fifoStakers = Math.round(newU * 0.30);
+        const subUsers = Math.max(0, activeUsers - botStakers);
+
+        const stakeUsd = (botStakers * 500) + (fifoStakers * 100);
+        const subUsd = subUsers * 22;
+
+        cumTtPoolIn += (subUsd * 0.80) + (botStakers * 500 * 0.20);
+        const s250 = compute250kSplit(cumTtPoolIn);
+
+        cumExitRaw += exM;
+        const exSplit = computeExitTierSplit(cumExitRaw * 0.20);
+        const dExRec = exSplit.poolRecycled - prevExitRec;
+        prevExitRec = exSplit.poolRecycled;
+
+        const monthExitPools = (exM * 0.80) + dExRec;
+
+        faPool += (stakeUsd * 0.80) + (subUsd * 0.20 * 0.60) + (monthExitPools * 0.60);
+        liability += stakeUsd * 0.80;
+
+        const rewardInflow = (fifoStakers * 100 * 0.20) + (subUsd * 0.20 * 0.40) + (monthExitPools * 0.40);
+        pool52x += rewardInflow * p52Share;
+        fifoPool += rewardInflow * (1 - p52Share);
+
+        // Mint (maxCap-ig) & Staking
+        const bought = stakeUsd / Math.max(0.000001, price);
+        if (supply < maxCap) {
+          supply += Math.min(bought * 0.25, maxCap - supply);
+        }
+        staked = Math.min(supply * 0.85, staked + bought);
+
+        // Burn (minFloor-ig — azonnal működik a 100 Mrd nyitó készletről!)
+        const burnUsd = subUsd * 0.20 * 0.85;
+        if (supply > minFloor && burnUsd > 0) {
+          const burnVlt = Math.min(burnUsd / Math.max(0.000001, price), supply - minFloor);
+          supply -= burnVlt;
+          totalBurned += burnVlt;
+        }
+
+        const freeFloat = Math.max(supply * 0.12, supply - staked);
+        const floor = faPool / supply;
+        price = Math.max(initPrice, floor * Math.pow(supply / freeFloat, 1.1) * (1 + Math.log10(1 + activeUsers / 20) * 1.4));
+
+        rows.push({
+          m, activeUsers, faPool, liability, fifoPool, pool52x, totalBurned, price,
+          floorPrice: price * 0.80,
+          foxWallet: s250.foxWallet,
+          ttTotal: s250.ttDirect + exSplit.ttNet
+        });
+      }
+
+      ecoRows = rows;
+      const last = rows[rows.length - 1];
+      const tc = getThemeColors();
+
+      document.getElementById('kpi-e-price').textContent = fmtPrice(last.price);
+      document.getElementById('kpi-e-mult').textContent = `${fmtDec(last.price / initPrice, 1)}x növekedés`;
+      document.getElementById('kpi-e-pool').textContent = fmtUsd(last.faPool);
+      document.getElementById('kpi-e-liab').textContent = 'Kötel.: ' + fmtUsd(last.liability);
+      document.getElementById('kpi-e-bot').textContent = `${fmtUsd(last.foxWallet)} / ${fmtUsd(last.ttTotal)}`;
+      document.getElementById('kpi-e-fifo').textContent = fmtUsd(last.fifoPool + last.pool52x);
+      document.getElementById('kpi-e-burn').textContent = `Burn: ${fmtInt(last.totalBurned)} VLT`;
+
+      const labels = rows.map(r => r.m + '. hó');
+      const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: tc.tick, font: { size: 10 } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 10 } } },
+          y: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } } }
+        }
+      };
+
+      if (ce1) ce1.destroy();
+      ce1 = new Chart(document.getElementById('ce-1'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'VLT Árfolyam ($)', data: rows.map(r => r.price), borderColor: tc.c1, tension: 0.35, pointRadius: 0 },
+            { label: 'Padlóár (−20%)', data: rows.map(r => r.floorPrice), borderColor: tc.c2, borderDash: [4, 4], tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: {
+          ...commonOpts,
+          scales: {
+            x: commonOpts.scales.x,
+            y: { type: ecoLog ? 'logarithmic' : 'linear', grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } } }
+          }
+        }
+      });
+
+      if (ce2) ce2.destroy();
+      ce2 = new Chart(document.getElementById('ce-2'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'FA Pool ($)', data: rows.map(r => Math.round(r.faPool)), borderColor: tc.c1, tension: 0.35, pointRadius: 0 },
+            { label: 'Kötelezettség ($)', data: rows.map(r => Math.round(r.liability)), borderColor: tc.c2, borderDash: [4, 4], tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: commonOpts
+      });
+
+      if (ce3) ce3.destroy();
+      ce3 = new Chart(document.getElementById('ce-3'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Merchant Fox Tárca ($)', data: rows.map(r => Math.round(r.foxWallet)), borderColor: tc.c1, tension: 0.35, pointRadius: 0 },
+            { label: 'TT (Tulajdonos Tárca) ($)', data: rows.map(r => Math.round(r.ttTotal)), borderColor: tc.c3, tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: commonOpts
+      });
+
+      if (ce4) ce4.destroy();
+      ce4 = new Chart(document.getElementById('ce-4'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'FIFO + 52x Pool ($)', data: rows.map(r => Math.round(r.fifoPool + r.pool52x)), borderColor: tc.c1, yAxisID: 'y', tension: 0.35, pointRadius: 0 },
+            { label: 'Elégetett VLT (db)', data: rows.map(r => Math.round(r.totalBurned)), borderColor: tc.c2, yAxisID: 'y1', tension: 0.35, pointRadius: 0 }
+          ]
+        },
+        options: {
+          ...commonOpts,
+          scales: {
+            x: commonOpts.scales.x,
+            y: commonOpts.scales.y,
+            y1: { position: 'right', grid: { display: false }, ticks: { color: tc.c2, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function exportEcoCSV() {
+      const headers = ['Honap', 'Aktiv_Fo', 'FA_Pool', 'Kotelezettseg', 'Merchant_Fox_Tarca', 'TT_Tarca', 'FIFO_Pool', 'Pool_52x', 'Burn_VLT', 'Arfolyam'];
+      const lines = [headers.join(';')];
+      ecoRows.forEach(r => lines.push([r.m, r.activeUsers, Math.round(r.faPool), Math.round(r.liability), Math.round(r.foxWallet), Math.round(r.ttTotal), Math.round(r.fifoPool), Math.round(r.pool52x), Math.round(r.totalBurned), r.price.toFixed(6)].join(';')));
+      triggerDownload('\uFEFF' + lines.join('\n'), `vulpes_vault_makro_${ecoHorizon}ho.csv`, 'text/csv;charset=utf-8;');
+      showToast('Makro CSV fájl letöltve!');
+    }
+
+    // =========================================================================
+    // 7. SZEKCIÓ: VIRÁLIS CSATLAKOZÁSI LÁNC & VIRTUÁLIS TÁRCA GENERÁTOR
+    // =========================================================================
+    let viralMonths = 48;
+    let viralSeries = [];
+    let virtualWallets = [];
+    let viralSummary = {};
+    let walletView = 'table';
+    let cvChartUsers = null;
+    let cvChartPool = null;
+
+    function setViralMonths(m) {
+      viralMonths = m;
+      document.querySelectorAll('.vm-btn').forEach(b => b.classList.remove('vault-active', 'font-bold'));
+      document.getElementById('vm-' + m).classList.add('vault-active', 'font-bold');
+      updateViralLabels();
+    }
+
+    function updateViralLabels() {
+      const yr = (viralMonths / 12).toFixed(1).replace('.0', '');
+      document.getElementById('lbl-v-months').textContent = `${viralMonths} hó (${yr} év)`;
+      document.querySelectorAll('.v-mo-lbl').forEach(el => el.textContent = viralMonths);
+      document.getElementById('lbl-v-init').textContent = document.getElementById('inp-v-init').value + ' fő';
+      document.getElementById('lbl-v-growth').textContent = '+' + document.getElementById('inp-v-growth').value + '% / hó';
+      document.getElementById('lbl-v-fomo-pt').textContent = fmtInt(parseInt(document.getElementById('inp-v-fomo-pt').value, 10)) + ' fő';
+      document.getElementById('lbl-v-fomo-mult').textContent = fmtDec(parseFloat(document.getElementById('inp-v-fomo-mult').value), 1) + 'x';
+      document.getElementById('lbl-v-cap').textContent = fmtInt(parseInt(document.getElementById('inp-v-cap').value, 10)) + ' fő';
+      document.getElementById('lbl-v-rejoin').textContent = document.getElementById('inp-v-rejoin').value + '%';
+      document.getElementById('lbl-v-d2').textContent = document.getElementById('inp-v-d2').value + '%';
+      document.getElementById('lbl-v-d1').textContent = document.getElementById('inp-v-d1').value + '%';
+      document.getElementById('lbl-v-d0').textContent = document.getElementById('inp-v-d0').value + '%';
+      document.getElementById('lbl-v-subcap').textContent = fmtUsd(parseInt(document.getElementById('inp-v-subcap').value, 10));
+    }
+
+    function runViralChainSimulation() {
+      updateViralLabels();
+
+      const initUsers = parseInt(document.getElementById('inp-v-init').value, 10) || 12;
+      const baseGrowth = (parseFloat(document.getElementById('inp-v-growth').value) || 50) / 100;
+      const fomoPoint = parseInt(document.getElementById('inp-v-fomo-pt').value, 10) || 1000;
+      const fomoMult = parseFloat(document.getElementById('inp-v-fomo-mult').value) || 1.8;
+      const satCap = parseInt(document.getElementById('inp-v-cap').value, 10) || 250000;
+      const rejoinRate = (parseFloat(document.getElementById('inp-v-rejoin').value) || 95) / 100;
+      const repoint = document.getElementById('inp-v-repoint').value;
+
+      const d2 = parseFloat(document.getElementById('inp-v-d2').value) || 75;
+      const d1 = parseFloat(document.getElementById('inp-v-d1').value) || 20;
+      const d0 = parseFloat(document.getElementById('inp-v-d0').value) || 5;
+      const dSum = Math.max(1, d2 + d1 + d0);
+      const r2 = d2 / dSum, r1 = d1 / dSum;
+      const avgDeposit = 480;
+      const subCap = parseInt(document.getElementById('inp-v-subcap').value, 10) || 500;
+
+      const series = [];
+      let cumNewUsers = 0;
+      let cumReentries = 0;
+      let cumNewUsd = 0;
+      let cumReentryUsd = 0;
+      let fifoPoolBalance = 0;
+      let cumPaidOut = 0;
+      let cumBacking80 = 0;
+      let fomoTriggerMonth = null;
+      const pendingCohorts = [];
+
+      for (let m = 1; m <= viralMonths; m++) {
+        let newMonthUsers = 0;
+        if (m === 1) {
+          newMonthUsers = initUsers;
+        } else {
+          const prevNew = series[m - 2].newUsers;
+          const fomoActive = cumNewUsers >= fomoPoint;
+          if (fomoActive && !fomoTriggerMonth) fomoTriggerMonth = m;
+
+          const fomoBoost = fomoActive ? (1 + (fomoMult - 1) * Math.exp(-Math.max(0, m - (fomoTriggerMonth || m)) / 14)) : 1;
+          const saturationFactor = Math.max(0.04, 1 - (cumNewUsers / satCap));
+          const effectiveGrowth = baseGrowth * fomoBoost * saturationFactor;
+
+          newMonthUsers = Math.max(1, Math.round(prevNew * (1 + effectiveGrowth)));
+          if (cumNewUsers + newMonthUsers > satCap) newMonthUsers = Math.max(0, satCap - cumNewUsers);
+        }
+
+        cumNewUsers += newMonthUsers;
+        const newMonthUsd = newMonthUsers * avgDeposit;
+        cumNewUsd += newMonthUsd;
+
+        const eligibleShare = r2 + (m > 12 ? r1 * 0.20 : 0);
+        pendingCohorts.push({ bornMonth: m, units: newMonthUsers * eligibleShare, avgStake: avgDeposit, paidStage: 0 });
+
+        fifoPoolBalance += newMonthUsd * 0.20;
+        cumBacking80 += newMonthUsd * 0.80;
+
+        const activeMult = cumNewUsers <= 50 ? 52 : (cumNewUsers <= 2500 ? 10 : 5.2);
+        let monthPaid = 0;
+        let monthReentries = 0;
+        let monthReentryUsd = 0;
+
+        for (let c = 0; c < pendingCohorts.length; c++) {
+          const coh = pendingCohorts[c];
+          if (coh.units <= 0.1 || fifoPoolBalance <= 10) continue;
+
+          let targetStep = 1.0;
+          if (repoint === 'mid' && coh.paidStage === 1) targetStep = 2.2;
+          if (repoint === 'end' && coh.paidStage >= 1) targetStep = Math.max(1, activeMult - 1);
+
+          const payoutPerUnit = coh.avgStake * targetStep;
+          const maxAffordable = Math.min(coh.units, fifoPoolBalance / Math.max(1, payoutPerUnit));
+
+          if (maxAffordable >= 0.5) {
+            const paidAmt = maxAffordable * payoutPerUnit;
+            fifoPoolBalance -= paidAmt;
+            monthPaid += paidAmt;
+            cumPaidOut += paidAmt;
+            coh.paidStage += 1;
+
+            const shouldRejoin =
+              (repoint === 'instant100' && coh.paidStage === 1) ||
+              (repoint === 'mid' && coh.paidStage === 2) ||
+              (repoint === 'end' && coh.paidStage >= 2);
+
+            if (shouldRejoin) {
+              const rejoinedUnits = Math.round(maxAffordable * rejoinRate);
+              if (rejoinedUnits > 0) {
+                monthReentries += rejoinedUnits;
+                const reStakeUsd = rejoinedUnits * Math.min(500, coh.avgStake);
+                monthReentryUsd += reStakeUsd;
+                fifoPoolBalance += reStakeUsd * 0.20;
+                cumBacking80 += reStakeUsd * 0.80;
+                pendingCohorts.push({ bornMonth: m, units: rejoinedUnits * r2, avgStake: Math.min(500, coh.avgStake), paidStage: 0 });
+              }
+              coh.units -= maxAffordable;
+            } else if (coh.paidStage >= 3) {
+              coh.units -= maxAffordable;
+            }
+          }
+        }
+
+        cumReentries += monthReentries;
+        cumReentryUsd += monthReentryUsd;
+
+        series.push({
+          m, newUsers: newMonthUsers, reentries: monthReentries,
+          totalMonthJoiners: newMonthUsers + monthReentries,
+          cumNewUsers, cumReentries, newMonthUsd, monthReentryUsd,
+          fifoPoolBalance, monthPaid, cumPaidOut, activeMult
+        });
+      }
+
+      viralSeries = series;
+
+      // Virtuális VLT tárca-láncolat generálása
+      const wallets = [];
+      const wMap = {};
+      let seq = 1;
+      let simPool = 0;
+      let autoSubWallets = 0;
+
+      function nextId() { return 'VLT-' + String(seq++).padStart(4, '0'); }
+
+      function spawnWallet(parentId, amount, isSub, isReentry, invGoal, cycleNum) {
+        const id = nextId();
+        const mult = seq <= 15 ? 52 : (seq <= 60 ? 10 : 5.2);
+        const targetOut = repoint === 'instant100' ? Math.min(amount, 100) : (repoint === 'mid' ? amount * 2.2 : amount * mult);
+        const w = {
+          id, parentId: parentId || 'GENESIS', children: [], invGoal,
+          deposited: amount, paid: 0, targetOut, mult, isSub, isReentry,
+          cycle: cycleNum, autoRejoin: Math.random() < rejoinRate, rejoined: false, status: 'queued'
+        };
+        wallets.push(w);
+        wMap[id] = w;
+        if (parentId && wMap[parentId]) wMap[parentId].children.push(id);
+        simPool += amount * 0.20;
+        return w;
+      }
+
+      const sampleCount = Math.min(280, Math.max(40, initUsers * 6));
+      for (let i = 0; i < sampleCount; i++) {
+        const rollInv = ((i * 29) % 100) / 100;
+        const invGoal = rollInv < r2 ? 2 : (rollInv < r2 + r1 ? 1 : 0);
+        const pkg = (i % 7 === 0) ? 5000 : ((i % 3 === 0) ? 500 : 100);
+
+        let parentId = 'GENESIS';
+        for (let k = wallets.length - 1; k >= 0; k--) {
+          const cand = wallets[k];
+          if (!cand.isSub && cand.children.length < cand.invGoal) {
+            parentId = cand.id;
+            break;
+          }
+        }
+
+        const mainW = spawnWallet(parentId, pkg, false, false, invGoal, 1);
+        if (pkg > subCap) {
+          let rem = pkg - subCap;
+          mainW.deposited = subCap;
+          let sIdx = 0;
+          while (rem >= 100 && sIdx < 8 && wallets.length < sampleCount + 110) {
+            const chunk = Math.min(subCap, rem);
+            spawnWallet(mainW.id, chunk, true, false, 0, 1);
+            rem -= chunk;
+            sIdx++;
+            autoSubWallets++;
+          }
+          mainW.deposited += rem;
+        }
+
+        for (let q = 0; q < wallets.length; q++) {
+          const qw = wallets[q];
+          if (qw.status === 'queued') {
+            const need = qw.targetOut - qw.paid;
+            if (simPool >= need && need > 0) {
+              simPool -= need;
+              qw.paid += need;
+              qw.status = 'paid';
+              if (qw.autoRejoin && !qw.rejoined && wallets.length < sampleCount + 130) {
+                qw.rejoined = true;
+                qw.status = 'rejoined';
+                spawnWallet(qw.id, Math.min(500, qw.deposited), false, true, 1, qw.cycle + 1);
+              }
+            }
+          }
+        }
+      }
+
+      virtualWallets = wallets;
+      const last = series[series.length - 1];
+      const totalAllUsd = cumNewUsd + cumReentryUsd;
+      const reentrySharePct = totalAllUsd > 0 ? (cumReentryUsd / totalAllUsd) * 100 : 0;
+
+      viralSummary = {
+        months: viralMonths, cumNewUsers, cumReentries, cumNewUsd, cumReentryUsd,
+        totalAllUsd, cumPaidOut, finalFifoPool: last.fifoPoolBalance, cumBacking80,
+        fomoTriggerMonth: fomoTriggerMonth || 'Nincs elérve', autoSubWallets
+      };
+
+      document.getElementById('kpi-v-newu').textContent = fmtInt(cumNewUsers) + ' fő';
+      document.getElementById('kpi-v-fomo-mo').textContent = fomoTriggerMonth ? `FOMO berobbanás: ${fomoTriggerMonth}. hó` : 'FOMO küszöb alatt';
+      document.getElementById('kpi-v-rejoinu').textContent = fmtInt(cumReentries) + ' db';
+      document.getElementById('kpi-v-rejoin-share').textContent = `Forgalom aránya: ${fmtDec(reentrySharePct, 1)}%`;
+      document.getElementById('kpi-v-newusd').textContent = fmtUsd(cumNewUsd);
+      document.getElementById('kpi-v-subw').textContent = `Auto al-tárcák: ${fmtInt(autoSubWallets)} db (minta)`;
+      document.getElementById('kpi-v-reusd').textContent = fmtUsd(cumReentryUsd);
+      document.getElementById('kpi-v-totusd').textContent = `Össz. befizetés: ${fmtUsd(totalAllUsd)}`;
+      document.getElementById('kpi-v-paid').textContent = fmtUsd(cumPaidOut);
+      document.getElementById('kpi-v-poolbal').textContent = `Záró FIFO Pool: ${fmtUsd(last.fifoPoolBalance)}`;
+      document.getElementById('kpi-v-backing').textContent = fmtUsd(cumBacking80);
+      document.getElementById('kpi-v-elig2').textContent = `2+ kölykös arány: ${Math.round(r2 * 100)}%`;
+
+      renderViralCharts(series);
+      renderVirtualWallets();
+    }
+
+    function renderViralCharts(series) {
+      const labels = series.map(s => s.m + '. hó');
+      const tc = getThemeColors();
+
+      if (cvChartUsers) cvChartUsers.destroy();
+      cvChartUsers = new Chart(document.getElementById('cv-chart-users'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Új Egyedi Belépők (fő/hó)', data: series.map(s => s.newUsers), backgroundColor: tc.c1, stack: 'u' },
+            { label: 'Régi Tagok Re-entry (db/hó)', data: series.map(s => s.reentries), backgroundColor: tc.c3, stack: 'u' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tc.tick, font: { size: 10 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: tc.tick, font: { size: 10 } } },
+            y: { stacked: true, grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } } }
+          }
+        }
+      });
+
+      if (cvChartPool) cvChartPool.destroy();
+      cvChartPool = new Chart(document.getElementById('cv-chart-pool'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'FIFO Pool Egyenleg ($)', data: series.map(s => Math.round(s.fifoPoolBalance)), borderColor: tc.c1, tension: 0.35, pointRadius: 1.5 },
+            { label: 'Kumulált Kifizetett ($)', data: series.map(s => Math.round(s.cumPaidOut)), borderColor: tc.c2, borderDash: [4, 4], tension: 0.35, pointRadius: 1.5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tc.tick, font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 10 } } },
+            y: { grid: { color: tc.grid }, ticks: { color: tc.tick, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function setWalletView(mode) {
+      walletView = mode;
+      document.getElementById('vw-btn-table').classList.toggle('vault-active', mode === 'table');
+      document.getElementById('vw-btn-tree').classList.toggle('vault-active', mode === 'tree');
+      document.getElementById('vw-table-box').classList.toggle('hidden', mode !== 'table');
+      document.getElementById('vw-tree-box').classList.toggle('hidden', mode !== 'tree');
+      renderVirtualWallets();
+    }
+
+    function renderVirtualWallets() {
+      const q = (document.getElementById('v-w-search').value || '').trim().toLowerCase();
+      const flt = document.getElementById('v-w-filter').value;
+
+      const filtered = virtualWallets.filter(w => {
+        const matchQ = !q || w.id.toLowerCase().includes(q) || w.parentId.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (flt === '2') return w.children.length >= 2;
+        if (flt === '1') return w.children.length === 1;
+        if (flt === '0') return w.children.length === 0;
+        if (flt === 'sub') return w.isSub;
+        if (flt === 'reentry') return w.isReentry || w.rejoined;
+        return true;
+      });
+
+      document.getElementById('v-wallet-count').textContent = fmtInt(filtered.length);
+
+      document.getElementById('vw-tbody').innerHTML = filtered.slice(0, 200).map(w => {
+        const cLen = w.children.length;
+        const elig = cLen >= 2 ? '100% FIFO' : (cLen === 1 ? '20% (1 év)' : '0%');
+        const badge = w.status === 'rejoined'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px]" style="background: color-mix(in srgb, var(--accent2) 20%, transparent); color: var(--accent2);">Kifizetve + Re-entry</span>'
+          : (w.status === 'paid'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10" style="color: var(--text);">Kifizetve</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px]" style="background: color-mix(in srgb, var(--ember) 20%, transparent); color: var(--ember);">Sorban áll</span>');
+
+        const tag = w.isSub ? ' <span class="text-[10px]" style="color: var(--ember);">[Al-tárca]</span>' : (w.isReentry ? ' <span class="text-[10px]" style="color: var(--accent2);">[Re-entry]</span>' : '');
+
+        return `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="px-3 py-2 font-bold" style="color: var(--text);">${w.id}${tag}</td>
+            <td class="px-3 py-2" style="color: var(--dim);">${w.parentId}</td>
+            <td class="px-3 py-2 text-center"><span class="font-bold" style="color: var(--accent2);">${cLen}</span> <span class="text-[10px]" style="color: var(--dim);">(${elig})</span></td>
+            <td class="px-3 py-2 text-right" style="color: var(--text);">${fmtUsd(w.deposited)}</td>
+            <td class="px-3 py-2 text-right font-bold" style="color: var(--ember);">${fmtUsd(w.paid)}</td>
+            <td class="px-3 py-2 text-center">${w.cycle}. kör</td>
+            <td class="px-3 py-2">${badge}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" class="px-3 py-6 text-center font-sans" style="color: var(--dim);">Nincs találat a szűrőre.</td></tr>';
+
+      const byId = Object.fromEntries(virtualWallets.map(w => [w.id, w]));
+      const roots = filtered.filter(w => w.parentId === 'GENESIS' || !byId[w.parentId]).slice(0, 35);
+
+      function buildTree(node, depth) {
+        if (depth > 4) return '';
+        const indent = depth * 18;
+        const kids = node.children.map(cid => byId[cid] ? buildTree(byId[cid], depth + 1) : '').join('');
+        return `
+          <div style="margin-left:${indent}px; border-color: var(--border);" class="p-2.5 rounded-xl bg-black/35 border">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold" style="color: var(--accent2);">${depth > 0 ? '↳ ' : ''}${node.id} <span class="font-normal" style="color: var(--dim);">(vezérróka: ${node.parentId})</span></span>
+              <span style="color: var(--dim);">Be: <strong style="color: var(--text);">${fmtUsd(node.deposited)}</strong> | Ki: <strong style="color: var(--ember);">${fmtUsd(node.paid)}</strong> | Kölykök: <strong style="color: var(--accent2);">${node.children.length}</strong></span>
+            </div>
+          </div>
+          ${kids}
+        `;
+      }
+
+      document.getElementById('vw-tree-box').innerHTML = roots.map(r => buildTree(r, 0)).join('') || '<div class="text-center py-6 font-sans" style="color: var(--dim);">Nincs megjeleníthető falka-ág.</div>';
+    }
+
+    // =========================================================================
+    // LETÖLTÉSEK (MD, CSV, JSON) + PARÁZS CANVAS ANIMÁCIÓ
+    // =========================================================================
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadViralMarkdown() {
+      if (!viralSeries.length) return;
+      const lines = [
+        `# Vulpes Vault (VLT) × Merchant Fox — Virális Csatlakozási Lánc Jelentés (${viralMonths} hó)`,
+        ``,
+        `## Összesítő Mutatók`,
+        `- **Token:** Vulpes Vault (VLT) | **Bot:** Merchant Fox | **Nyitó kínálat:** 100 Mrd VLT (9 decimals)`,
+        `- **Új egyedi belépők (${viralMonths} hó):** ${fmtInt(viralSummary.cumNewUsers)} fő`,
+        `- **Régi tagok automatikus Re-entry száma:** ${fmtInt(viralSummary.cumReentries)} db`,
+        `- **Új belépők USD volumene:** ${fmtUsd(viralSummary.cumNewUsd)}`,
+        `- **Régi tagok Re-entry USD volumene:** ${fmtUsd(viralSummary.cumReentryUsd)}`,
+        `- **FA Poolba áramlott összeg (80%):** ${fmtUsd(viralSummary.cumBacking80)}`,
+        `- **Kifizetett FIFO jutalmak:** ${fmtUsd(viralSummary.cumPaidOut)}`,
+        ``,
+        `## Havi Idősor`,
+        `| Hónap | Új Belépők | Re-entry | Új USD | Re-entry USD | FIFO Pool ($) | Kifizetett ($) | Szorzó |`,
+        `|---:|---:|---:|---:|---:|---:|---:|---:|`
+      ];
+      viralSeries.forEach(s => {
+        lines.push(`| ${s.m}. hó | ${fmtInt(s.newUsers)} | ${fmtInt(s.reentries)} | ${fmtUsd(s.newMonthUsd)} | ${fmtUsd(s.monthReentryUsd)} | ${fmtUsd(s.fifoPoolBalance)} | ${fmtUsd(s.cumPaidOut)} | ${s.activeMult}x |`);
+      });
+      triggerDownload(lines.join('\n'), `vulpes_vault_viralis_jelentes_${viralMonths}ho.md`, 'text/markdown;charset=utf-8;');
+      showToast('Markdown (.md) jelentés letöltve!');
+    }
+
+    function downloadViralCSV() {
+      if (!viralSeries.length) return;
+      const headers = ['Honap', 'Uj_Belepok_Fo', 'Regi_Reentry_DB', 'Uj_USD', 'Reentry_USD', 'FIFO_Pool_USD', 'Kumulalt_Kifizetett_USD', 'Aktiv_Szorzo'];
+      const lines = [headers.join(';')];
+      viralSeries.forEach(s => lines.push([s.m, s.newUsers, s.reentries, Math.round(s.newMonthUsd), Math.round(s.monthReentryUsd), Math.round(s.fifoPoolBalance), Math.round(s.cumPaidOut), s.activeMult].join(';')));
+      triggerDownload('\uFEFF' + lines.join('\n'), `vulpes_vault_viralis_${viralMonths}ho.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV (.csv) idősor letöltve!');
+    }
+
+    function downloadViralJSON() {
+      const payload = {
+        token: 'Vulpes Vault (VLT)',
+        bot: 'Merchant Fox',
+        chain: 'Solana SPL / Token-2022',
+        decimals: 9,
+        initial_supply: '100000000000',
+        summary: viralSummary,
+        monthly_series: viralSeries,
+        sample_wallets: virtualWallets
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `vulpes_vault_v6_${viralMonths}ho.json`, 'application/json;charset=utf-8;');
+      showToast('JSON (.json) adatcsomag letöltve!');
+    }
+
+    // Parázs-részecskék + Burn-pulzus + Idézet rotáció indítása
+    function initAmbientEffects() {
+      // Idézetek automatikus cseréje 7 másodpercenként
+      setInterval(nextFoxQuote, 7000);
+
+      // Élő Burn számláló
+      let burnN = 12480950;
+      const burnEl = document.getElementById('heroBurnCounter');
+      setInterval(() => {
+        burnN += Math.floor(Math.random() * 140) + 25;
+        if (burnEl) burnEl.textContent = burnN.toLocaleString('hu-HU');
+      }, 1800);
+
+      // Canvas parázs-részecskék
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('emberCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+      const parts = [];
+
+      function resize() {
+        W = canvas.width = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function spawn() {
+        const isSol = document.body.dataset.theme === 'b';
+        return {
+          x: W * 0.55 + (Math.random() - 0.5) * W * 0.45,
+          y: H + 8,
+          r: 1 + Math.random() * 2.2,
+          vy: 0.35 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.45,
+          life: 1,
+          decay: 0.004 + Math.random() * 0.005,
+          col: isSol
+            ? (Math.random() < 0.55 ? '20,241,149' : '153,69,255')
+            : (Math.random() < 0.6 ? '226,59,46' : '217,164,65')
+        };
+      }
+
+      for (let i = 0; i < 42; i++) {
+        const p = spawn();
+        p.y = Math.random() * H;
+        parts.push(p);
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          p.y -= p.vy;
+          p.x += p.vx + Math.sin(p.y * 0.02) * 0.25;
+          p.life -= p.decay;
+          if (p.life <= 0 || p.y < -10) {
+            parts[i] = spawn();
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.col}, ${p.life * 0.5})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateFoxTailMeter();
+      updateSec3Calc();
+      updateSec4Lab();
+      updateSec5Calc();
+      runEcoSim();
+      runViralChainSimulation();
+      initAmbientEffects();
+    });
+  </script>
+</body>
+</html>
