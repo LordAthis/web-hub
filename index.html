@@ -45,6 +45,8 @@
       color: var(--text-primary);
       line-height: 1.6;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       transition: background 0.3s, color 0.3s;
     }
 
@@ -75,6 +77,7 @@
       color: var(--accent);
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
       text-decoration: none;
     }
@@ -82,6 +85,8 @@
     .logo span { color: var(--text-primary); font-weight: 600; }
 
     .theme-toggle {
+      position: absolute;
+      right: 0;
       background: var(--bg-hover);
       border: 1px solid var(--border);
       color: var(--text-primary);
@@ -103,6 +108,7 @@
     /* Controls */
     .controls {
       max-width: 1200px;
+      width: 100%;
       margin: 0 auto;
       padding: 1.75rem 1.5rem 0.5rem;
     }
@@ -200,6 +206,7 @@
     /* Grid */
     .grid-container {
       max-width: 1200px;
+      width: 100%;
       margin: 0 auto;
       padding: 0 1.5rem 3rem;
     }
@@ -317,23 +324,43 @@
 
     /* Footer */
     .page-footer {
-      text-align: center;
-      padding: 2rem 1rem;
+      margin-top: auto;
+      padding: 1.5rem;
       color: var(--text-muted);
       font-size: 0.9rem;
       border-top: 1px solid var(--border);
-      margin-top: 1rem;
+      width: 100%;
     }
 
-    @media (max-width: 600px) {
-      .card-grid {
-        grid-template-columns: 1fr;
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .footer-gen-link {
+      position: absolute;
+      right: 0;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+
+    .footer-gen-link:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 700px) {
+      .footer-inner {
+        flex-direction: column;
+        gap: 0.5rem;
       }
-      .header-inner {
-        justify-content: center;
-      }
-      .clear-filters-btn {
-        width: 100%;
+      .footer-gen-link {
+        position: static;
       }
     }
   </style>
@@ -374,8 +401,12 @@
   </div>
 
   <footer class="page-footer">
-    Web Hub • LordAthis Interaktív gyűjteménye • 2026
+    <div class="footer-inner">
+      <span>Web Hub • LordAthis Interaktív gyűjteménye • 2026</span>
+      <a href="./admin/generator.html" class="footer-gen-link">"materials.json" Generátor</a>
+    </div>
   </footer>
+
 
   <script>
     // ========== Theme ==========
