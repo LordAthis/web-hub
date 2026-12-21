@@ -3,7 +3,7 @@
     "id": "itil",
     "title": "ITIL – Interaktív oktatási anyag",
     "description": "Átfogó, interaktív bevezetés az ITIL 4 keretrendszerbe. Szemlélet, 7 irányadó elv, Service Value System, gyakorlatok és esettanulmányok.",
-    "category": "ITSM",
+    "category": "ITSM", "Oktatás",
     "tags": ["ITIL", "ITSM", "szolgáltatásmenedzsment", "oktatás"],
     "path": "itil/index.html",
     "date": "2026-12",
