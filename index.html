@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Hub – Interaktív anyagok</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --border: #334155;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+      --radius: 14px;
+      --success: #10b981;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-hover: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--text-primary); font-weight: 600; }
+
+    .theme-toggle {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .theme-toggle:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Controls */
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 0.5rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.8rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cat-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .results-info {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    /* Grid */
+    .grid-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: var(--accent);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .card-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      flex-grow: 1;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      margin-top: auto;
+    }
+
+    .card-link {
+      color: var(--accent);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        🌐 <span>Web Hub</span>
+      </a>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Téma váltása">🌓</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-row">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Keresés cím, leírás vagy címke alapján..." autocomplete="off">
+      </div>
+    </div>
+
+    <div class="category-filters" id="categoryFilters">
+      <!-- Dynamically filled -->
+    </div>
+
+    <div class="results-info" id="resultsInfo">Betöltés...</div>
+  </div>
+
+  <div class="grid-container">
+    <div class="card-grid" id="cardGrid">
+      <!-- Cards rendered by JS -->
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3>Nincs találat</h3>
+      <p>Próbálj meg más keresőszót vagy másik kategóriát.</p>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    Web Hub • Interaktív anyagok gyűjteménye • 2026
+  </footer>
+
+  <script>
+    // ========== Theme ==========
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      if (current === 'light') {
+        html.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+
+    // ========== Data & State ==========
+    let materials = [];
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // ========== Load data ==========
+    async function loadMaterials() {
+      try {
+        const res = await fetch('materials.json');
+        materials = await res.json();
+        renderCategories();
+        renderCards();
+      } catch (err) {
+        document.getElementById('resultsInfo').textContent = 'Hiba a materials.json betöltésekor.';
+        console.error(err);
+      }
+    }
+
+    // ========== Categories ==========
+    function renderCategories() {
+      const cats = ['all', ...new Set(materials.map(m => m.category))];
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = cats.map(cat => {
+        const label = cat === 'all' ? 'Összes' : cat;
+        const active = cat === activeCategory ? 'active' : '';
+        return `<button class="cat-btn ${active}" data-cat="${cat}">${label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          container.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderCards();
+        });
+      });
+    }
+
+    // ========== Filtering ==========
+    function getFiltered() {
+      return materials.filter(m => {
+        const matchCat = activeCategory === 'all' || m.category === activeCategory;
+        if (!matchCat) return false;
+
+        if (!searchQuery) return true;
+
+        const q = searchQuery.toLowerCase();
+        const searchable = [
+          m.title,
+          m.description,
+          m.category,
+          ...(m.tags || [])
+        ].join(' ').toLowerCase();
+
+        return searchable.includes(q);
+      });
+    }
+
+    // ========== Render cards ==========
+    function renderCards() {
+      const filtered = getFiltered();
+      const grid = document.getElementById('cardGrid');
+      const empty = document.getElementById('emptyState');
+      const info = document.getElementById('resultsInfo');
+
+      info.textContent = `${filtered.length} anyag találat${filtered.length !== 1 ? '' : ''}` +
+        (activeCategory !== 'all' ? ` • kategória: ${activeCategory}` : '') +
+        (searchQuery ? ` • keresés: „${searchQuery}”` : '');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      grid.innerHTML = filtered.map(m => `
+        <a href="${m.path}" class="card" target="_blank" rel="noopener">
+          <div class="card-header">
+            <h3 class="card-title">${escapeHtml(m.title)}</h3>
+            ${m.featured ? '<span class="card-badge">Kiemelt</span>' : ''}
+          </div>
+          <p class="card-desc">${escapeHtml(m.description)}</p>
+          <div class="card-tags">
+            ${(m.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div class="card-footer">
+            <span>${escapeHtml(m.category)} • ${m.date || ''}</span>
+            <span class="card-link">Megnyitás →</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    // ========== Search ==========
+    const searchInput = document.getElementById('searchInput');
+    let debounceTimer;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        searchQuery = e.target.value.trim();
+        renderCards();
+      }, 180);
+    });
+
+    // ========== Init ==========
+    loadMaterials();
+  </script>
+</body>
+</html>
