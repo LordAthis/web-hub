@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITIL – Interaktív oktatási anyag</title>
+  <style>
+    :root {
+      /* Dark theme (default) */
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --border: #334155;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-hover: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+
+    .sidebar-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 1rem 0;
+    }
+
+    .nav-list a {
+      display: block;
+      padding: 0.75rem 1.5rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-list a:hover,
+    .nav-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+
+    .nav-list .section-label {
+      padding: 1rem 1.5rem 0.4rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2rem 3rem 4rem;
+      max-width: 1100px;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Mobile menu */
+    .menu-btn {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 200;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.3rem;
+    }
+
+    /* Typography */
+    h2 {
+      font-size: 1.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      margin: 1.8rem 0 0.8rem;
+      color: var(--accent);
+    }
+
+    h4 {
+      font-size: 1.1rem;
+      margin: 1.2rem 0 0.5rem;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .lead {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .card h4 {
+      margin-top: 0;
+      color: var(--accent);
+    }
+
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Accordion */
+    .accordion {
+      margin: 1.5rem 0;
+    }
+
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 1.1rem 1.4rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .accordion-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .accordion-header .icon {
+      transition: transform 0.3s;
+      color: var(--accent);
+    }
+
+    .accordion-item.open .accordion-header .icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .accordion-item.open .accordion-body {
+      max-height: 500px;
+    }
+
+    .accordion-content {
+      padding: 0 1.4rem 1.3rem;
+      color: var(--text-secondary);
+    }
+
+    /* Case study boxes */
+    .case-study {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.4rem 1.6rem;
+      margin: 1.5rem 0;
+    }
+
+    .case-study h4 {
+      margin-top: 0;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .case-study .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--accent);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      margin: 1.5rem 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 6px;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 3px solid var(--bg-primary);
+    }
+
+    .timeline-year {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+
+    /* Steps */
+    .steps {
+      counter-reset: step;
+      margin: 1.5rem 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 1.2rem;
+      margin-bottom: 1.4rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .step-content h4 {
+      margin: 0 0 0.3rem;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 0.2rem 0.3rem 0.2rem 0;
+    }
+
+    /* Section */
+    section {
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 1rem;
+    }
+
+    section:last-child {
+      border-bottom: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 0 2rem;
+      text-align: left;
+    }
+
+    .hero h2 {
+      font-size: 2.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+      .menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent);
+      z-index: 1000;
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1>ITIL</h1>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Téma váltása">🌓</button>
+      </div>
+      <ul class="nav-list">
+        <li class="section-label">Bevezetés</li>
+        <li><a href="#hero" class="nav-link">Kezdőlap</a></li>
+        <li><a href="#mi-az" class="nav-link">Mi az ITIL?</a></li>
+        <li><a href="#miert" class="nav-link">Miért fontos?</a></li>
+        <li><a href="#tortenet" class="nav-link">Története</a></li>
+
+        <li class="section-label">Szemlélet</li>
+        <li><a href="#szemlelet" class="nav-link">Az ITIL szemlélet</a></li>
+        <li><a href="#elvek" class="nav-link">7 irányadó elv</a></li>
+
+        <li class="section-label">Keretrendszer</li>
+        <li><a href="#svs" class="nav-link">Service Value System</a></li>
+        <li><a href="#svc" class="nav-link">Service Value Chain</a></li>
+        <li><a href="#dimenziok" class="nav-link">4 dimenzió + Gyakorlatok</a></li>
+
+        <li class="section-label">Gyakorlat</li>
+        <li><a href="#esetek" class="nav-link">Esettanulmányok</a></li>
+        <li><a href="#kezdes" class="nav-link">Hogyan kezdjük el?</a></li>
+        <li><a href="#osszefoglalo" class="nav-link">Összefoglaló</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Hero -->
+      <section id="hero" class="hero">
+        <div class="badge">Egyedi interaktív oktatási anyag • 2026</div>
+        <h2>ITIL</h2>
+        <p class="lead">Egyszerű • Hatékony • Alapos • Gyakorlatorientált<br>
+        IT szolgáltatásmenedzsment keretrendszer értékalapú szemlélettel</p>
+        <p>Ez az interaktív anyag segít megérteni az ITIL lényegét, a szemléletet és a gyakorlati alkalmazást. Navigálj a bal oldali menüvel, vagy görgess végig. A téma (sötét/világos) a jobb felső gombbal váltható.</p>
+      </section>
+
+      <!-- Mi az ITIL -->
+      <section id="mi-az">
+        <h2>Mi az ITIL?</h2>
+        <p class="lead">Az ITIL (eredetileg Information Technology Infrastructure Library) a világ egyik legelterjedtebb IT szolgáltatásmenedzsment (ITSM) keretrendszere.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-num">1</div>
+            <h4>Nem szabvány</h4>
+            <p>Nem kötelező szabálygyűjtemény, hanem rugalmas best practice ajánlások készlete. Nincs hivatalos „ITIL-kompatibilitás” audit szervezetekre.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">2</div>
+            <h4>Nem szoftver</h4>
+            <p>Nem tool vagy termék. Szemlélet, elvek és gyakorlatok kerete, amit bármilyen eszközzel megvalósíthatsz.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">3</div>
+            <h4>Adaptálható</h4>
+            <p>Minden szervezet a saját méretéhez, kultúrájához és érettségi szintjéhez igazíthatja. Nem kell mind a 34 gyakorlatot bevezetni.</p>
+          </div>
+        </div>
+
+        <p>Célja, hogy az IT szolgáltatásokat az üzleti célokhoz igazítsa, javítsa a szolgáltatásminőséget, csökkentse a kockázatokat, és maximalizálja az IT által teremtett üzleti értéket.</p>
+      </section>
+
+      <!-- Miért fontos -->
+      <section id="miert">
+        <h2>Miért fontos az ITIL?</h2>
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-num">1</div>
+            <h4>Üzleti érték</h4>
+            <p>Az IT nem költséghely, hanem értékteremtő partner lesz. Minden tevékenység az üzleti eredményhez kötődik.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">2</div>
+            <h4>Jobb szolgáltatás</h4>
+            <p>Magasabb minőség, kiszámíthatóbb működés, jobb ügyfél- és felhasználói élmény.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">3</div>
+            <h4>Kockázatcsökkentés</h4>
+            <p>Átlátható folyamatok, kevesebb váratlan leállás, kontrollált változások.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">4</div>
+            <h4>Közös nyelv</h4>
+            <p>Az IT és az üzlet könnyebben értik egymást. Kevesebb félreértés, gyorsabb döntések.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">5</div>
+            <h4>Folyamatos fejlesztés</h4>
+            <p>Mérhető, ismételhető javítási ciklusok. Nem egyszeri projekt, hanem kultúra.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">6</div>
+            <h4>Skálázhatóság</h4>
+            <p>Kis cégektől a nagyvállalatokig alkalmazható. A lényeg a fókusz és a következetesség.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Történet -->
+      <section id="tortenet">
+        <h2>Rövid története</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">1980-as évek vége – ITIL v1</div>
+            <p>A brit kormány (CCTA) indította el. Több mint 30 könyv. Cél: egységesebb, hatékonyabb IT a közszférában.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2000–2001 – ITIL v2</div>
+            <p>Átstrukturálás, kevesebb könyv, erősebb folyamatfókusz.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2007 / 2011 – ITIL v3</div>
+            <p>Service Lifecycle modell (5 szakasz). 26 folyamat. Hosszú ideig a legelterjedtebb verzió.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2019 – ITIL 4</div>
+            <p>Teljes újragondolás. Service Value System, 34 gyakorlat, Agile/DevOps/Lean integráció. Értékközpontú szemlélet.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2026 – ITIL Version 5</div>
+            <p>Az ITIL 4 továbbfejlesztése. Erősebb hangsúly az AI-ra, a termék- és szolgáltatáséletciklus egységes kezelésére, valamint a tapasztalatkezelésre. Az ITIL 4 minősítések továbbra is relevánsak.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Szemlélet -->
+      <section id="szemlelet">
+        <h2>Az ITIL szemlélet lényege</h2>
+        <p class="lead">Nem toolokról és folyamatokról szól elsősorban, hanem <strong>gondolkodásmódról</strong>.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4>Értékteremtés</h4>
+            <p>Minden tevékenységnek értékhez kell kapcsolódnia a felhasználó és az üzlet számára.</p>
+          </div>
+          <div class="card">
+            <h4>Üzleti partner</h4>
+            <p>Az IT nem költséghely, hanem stratégiai partner, aki támogatja az üzleti célokat.</p>
+          </div>
+          <div class="card">
+            <h4>Folyamatos fejlesztés</h4>
+            <p>Nem egyszeri projekt, hanem állandó javítási ciklus (Continual Improvement).</p>
+          </div>
+          <div class="card">
+            <h4>Holisztikus látásmód</h4>
+            <p>Emberek + folyamatok + technológia + partnerek együttesen számítanak.</p>
+          </div>
+          <div class="card">
+            <h4>Egyszerűség</h4>
+            <p>Ne bonyolítsuk túl. Tartsd egyszerűen és gyakorlatiasan.</p>
+          </div>
+          <div class="card">
+            <h4>Adaptáció</h4>
+            <p>A keretrendszert a szervezethez kell igazítani, nem fordítva.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 elv -->
+      <section id="elvek">
+        <h2>A 7 irányadó elv (Guiding Principles)</h2>
+        <p class="lead">Ezek az elvek univerzálisak. Bármilyen döntésnél, változásnál vagy fejlesztésnél alkalmazhatók.</p>
+
+        <div class="accordion" id="principles-accordion">
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>1. Focus on value – Az értékre fókuszálj</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Minden tevékenységnek (közvetlenül vagy közvetve) értéket kell teremtenie a stakeholderek – különösen a szolgáltatás fogyasztói – számára. Kérdezd meg mindig: „Kinek és milyen értéket ad ez?”
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>2. Start where you are – Ahonnan most vagy, onnan indulj</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Ne dobj el mindent. Értékeld a meglévő gyakorlatokat, eszközöket és kultúrát. Építs arra, ami már működik, és csak azt cseréld le, ami tényleg akadályoz.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>3. Progress iteratively with feedback – Lépésről lépésre, visszajelzéssel</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Kerüld a nagy, hosszú projekteket. Dolgozz kis lépésekben, gyűjts visszajelzést, és igazíts. Ez csökkenti a kockázatot és gyorsítja a tanulást.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>4. Collaborate and promote visibility – Együttműködés és átláthatóság</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Vond be a releváns embereket. Tedd láthatóvá a munkát, az állapotot és a döntéseket. Az átláthatóság bizalmat és jobb döntéseket eredményez.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>5. Think and work holistically – Holisztikusan gondolkodj és dolgozz</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Lássd a teljes rendszert és a függőségeket. Egy szolgáltatás nem elszigetelt – emberek, folyamatok, technológia és partnerek együtt alkotják.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>6. Keep it simple and practical – Tartsd egyszerűen és gyakorlatiasan</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Használd a lehető legkevesebb lépést, ami még eléri a célt. Hagyd el, ami nem ad értéket. A bonyolultság gyakran a legnagyobb ellenség.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>7. Optimize and automate – Optimalizálj, majd automatizálj</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                Először optimalizáld a folyamatot (távolítsd el a felesleget), aztán automatizáld, ami már jól működik. Rossz folyamat automatizálása csak gyorsabban termeli a problémákat.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SVS -->
+      <section id="svs">
+        <h2>Service Value System (SVS)</h2>
+        <p class="lead">A központi modell: hogyan alakul a kereslet (demand) és a lehetőségek értékké (value).</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-num">1</div>
+            <h4>Irányadó elvek</h4>
+            <p>A 7 Guiding Principle – minden döntés és tevékenység alapja.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">2</div>
+            <h4>Governance</h4>
+            <p>Irányítás és kontroll a teljes rendszer felett.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">3</div>
+            <h4>Service Value Chain</h4>
+            <p>6 tevékenység, ami a keresletet értékké alakítja.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">4</div>
+            <h4>34 gyakorlat</h4>
+            <p>Rugalmas management practices (emberek + folyamatok + eszközök + partnerek).</p>
+          </div>
+          <div class="card">
+            <div class="card-num">5</div>
+            <h4>Continual Improvement</h4>
+            <p>Folyamatos fejlesztés minden szinten és tevékenységben.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SVC -->
+      <section id="svc">
+        <h2>Service Value Chain – 6 tevékenység</h2>
+        <p class="lead">Nem lineáris szakaszok, hanem egymással összefüggő, ismételhető tevékenységek.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-num">1</div>
+            <h4>Plan – Tervezés</h4>
+            <p>Irány, prioritások, stratégia meghatározása. Mit akarunk elérni és miért?</p>
+          </div>
+          <div class="card">
+            <div class="card-num">2</div>
+            <h4>Improve – Fejlesztés</h4>
+            <p>Folyamatos javítás a teljes value chain mentén.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">3</div>
+            <h4>Engage – Kapcsolattartás</h4>
+            <p>Stakeholderek (felhasználók, ügyfelek, szponzorok) bevonása és megértése.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">4</div>
+            <h4>Design & Transition</h4>
+            <p>Szolgáltatások és termékek tervezése, majd biztonságos átadása üzembe.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">5</div>
+            <h4>Obtain / Build</h4>
+            <p>Komponensek, erőforrások beszerzése vagy belső fejlesztése.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">6</div>
+            <h4>Deliver & Support</h4>
+            <p>A szolgáltatás tényleges nyújtása és a napi támogatás (service desk, incident stb.).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dimenziók + Gyakorlatok -->
+      <section id="dimenziok">
+        <h2>4 dimenzió + 34 gyakorlat</h2>
+        
+        <h3>A négy dimenzió</h3>
+        <p>Minden szolgáltatás és gyakorlat tervezésekor ezt a négy szempontot kell figyelembe venni:</p>
+        <div class="card-grid">
+          <div class="card">
+            <h4>Szervezet & emberek</h4>
+            <p>Kultúra, szerepek, kompetenciák, vezetés.</p>
+          </div>
+          <div class="card">
+            <h4>Információ & technológia</h4>
+            <p>Adatok, eszközök, rendszerek, architektúra.</p>
+          </div>
+          <div class="card">
+            <h4>Partnerek & beszállítók</h4>
+            <p>Külső kapcsolatok, szerződések, ökoszisztéma.</p>
+          </div>
+          <div class="card">
+            <h4>Értékáramok & folyamatok</h4>
+            <p>Hogyan folyik a munka, milyen lépésekkel jön létre az érték.</p>
+          </div>
+        </div>
+
+        <h3>34 gyakorlat három kategóriában</h3>
+        <div class="card-grid">
+          <div class="card">
+            <h4>Általános menedzsment</h4>
+            <p>Continual improvement, Risk management, Project management, Relationship management, Information security management…</p>
+          </div>
+          <div class="card">
+            <h4>Szolgáltatásmenedzsment</h4>
+            <p>Incident management, Problem management, Change enablement, Service desk, Service level management, Service request management…</p>
+          </div>
+          <div class="card">
+            <h4>Technikai menedzsment</h4>
+            <p>Deployment management, Infrastructure and platform management, Software development and management.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Esettanulmányok -->
+      <section id="esetek">
+        <h2>Esettanulmányok és gyakorlati példák</h2>
+        <p class="lead">Az elmélet akkor válik érthetővé, ha látjuk a gyakorlatban. Íme néhány rövid, valós helyzetből inspirált példa.</p>
+
+        <div class="case-study">
+          <h4><span class="label">Eset 1</span> Focus on value – A ticket-szám csapdája</h4>
+          <p>Egy közepes méretű pénzügyi szolgáltató a service desk teljesítményét kizárólag a lezárt ticketek számával mérte. A csapat „gyorsan” zárta a jegyeket, de az üzleti területek panaszkodtak, hogy a valódi problémák nem oldódnak meg.</p>
+          <p><strong>Változás:</strong> Bevezették az üzleti hatás szerinti prioritást és a „value realized” visszajelzést. A ticket-szám csökkent, de az üzleti elégedettség és a kritikus incidensek megoldási ideje jelentősen javult.</p>
+          <p><strong>Tanulság:</strong> Amit mérsz, azt kapod. Ha csak a darabszámot méréed, a darabszám fog nőni – nem feltétlenül az érték.</p>
+        </div>
+
+        <div class="case-study">
+          <h4><span class="label">Eset 2</span> Change Enablement – A pénteki deploy-ok vége</h4>
+          <p>Egy e-kereskedelmi cégnél gyakoriak voltak a hétvégi kiesések, mert a változásokat péntek délután engedték élesbe. A change process formális volt, de nem vizsgálta eléggé a kockázatot és az időzítést.</p>
+          <p><strong>Változás:</strong> Bevezették a kockázatalapú change kategorizálást, a „no-deploy Friday” szabályt a magas kockázatú változásokra, és automatizált pipeline-okat a alacsony kockázatú, jól tesztelt változtatásokra.</p>
+          <p><strong>Eredmény:</strong> A nem tervezett kiesések száma 60%-kal csökkent fél év alatt, miközben a változások sebessége nem lassult (sőt, az alacsony kockázatúak gyorsabbak lettek).</p>
+        </div>
+
+        <div class="case-study">
+          <h4><span class="label">Eset 3</span> Incident + Problem Management együttműködése</h4>
+          <p>Egy telekommunikációs szolgáltatónál az incident management gyorsan helyreállította a szolgáltatást, de ugyanazok a hibák havonta visszatértek. A problem management külön „szigetként” működött, kevés visszacsatolással.</p>
+          <p><strong>Változás:</strong> Összekapcsolták a két gyakorlatot: minden ismétlődő vagy magas hatású incident automatikusan problem recordot generált. Bevezették a „known error” adatbázist és a proaktív problémakezelést.</p>
+          <p><strong>Eredmény:</strong> Az ismétlődő incidensek aránya jelentősen csökkent, a major incident-ek száma 40% alá esett egy év alatt.</p>
+        </div>
+
+        <div class="case-study">
+          <h4><span class="label">Eset 4</span> Start where you are + Continual Improvement</h4>
+          <p>Egy önkormányzati IT szervezet teljesen új ITIL-folyamatokat akart bevezetni „tiszta lappal”. A régi gyakorlatokat elvetették, ami ellenállást és káoszt okozott.</p>
+          <p><strong>Változás:</strong> Megálltak, felmérték, mi működik már (pl. a service desk jegykezelése), és csak a legnagyobb fájdalompontokra (change és problem) fókuszáltak. Kis, 4–6 hetes fejlesztési ciklusokban haladtak, rendszeres visszajelzéssel.</p>
+          <p><strong>Tanulság:</strong> A „big bang” ITIL-bevezetés ritkán sikeres. A legjobb eredményeket azok érik el, akik a meglévő alapokra építenek és iteratívan fejlődnek.</p>
+        </div>
+
+        <div class="case-study">
+          <h4><span class="label">Eset 5</span> Keep it simple – Túl sok process</h4>
+          <p>Egy nagyvállalat 20+ részletes ITIL-folyamatot vezetett be egyszerre, vastag eljárási kézikönyvekkel. A munkatársak nem tudták követni, és „kerülőutakat” találtak.</p>
+          <p><strong>Változás:</strong> Visszavettek. 5–6 kulcsgyakorlatra fókuszáltak, a dokumentációt leegyszerűsítették, és a „minimum viable process” elvet alkalmazták. A többi gyakorlatot később, igény szerint vették elő.</p>
+          <p><strong>Eredmény:</strong> A megfelelés és a tényleges használat is javult, mert az emberek már értették és hasznosnak érezték a folyamatokat.</p>
+        </div>
+      </section>
+
+      <!-- Hogyan kezdjük -->
+      <section id="kezdes">
+        <h2>Hogyan kezdjük el?</h2>
+        <p class="lead">Gyakorlati, reális első lépések – ne akard egyszerre az egészet.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Értékeld a jelenlegi állapotot</h4>
+              <p>„Start where you are”. Mi működik már most? Hol a legnagyobb fájdalom? Készíts egyszerű érettségi felmérést.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Válassz 3–5 kulcsgyakorlatot</h4>
+              <p>Tipikusan: Incident Management, Problem Management, Change Enablement, Service Desk, Continual Improvement. A legnagyobb üzleti hatás mentén dönts.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Mérj egyszerűen</h4>
+              <p>Néhány KPI elég: átlagos megoldási idő, first contact resolution, ügyfél-elégedettség (CSAT), major incident-ek száma, change success rate.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Építs fejlesztési ciklusokat</h4>
+              <p>Kis lépések (2–6 hét), visszajelzés, igazítás. Kerüld a több hónapos „nagy ITIL-projektet”.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Képezd a kulcsembereket</h4>
+              <p>Legalább ITIL 4 Foundation szinten a csapat magja. A közös nyelv nagyon sokat számít.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-content">
+              <h4>Ne erőltesd mind a 34-et</h4>
+              <p>A siker a fókuszban és a következetes alkalmazásban van, nem a teljességben. A többi gyakorlatot akkor vedd elő, amikor tényleg szükség van rájuk.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Összefoglaló -->
+      <section id="osszefoglalo">
+        <h2>Összefoglaló – Kulcsüzenetek</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>Értékalapú szemlélet</h4>
+            <p>Minden tevékenységnek értéket kell teremtenie a stakeholderek számára.</p>
+          </div>
+          <div class="card">
+            <h4>Rugalmas keretrendszer</h4>
+            <p>Nem merev szabályok, hanem adaptálható best practice-ek.</p>
+          </div>
+          <div class="card">
+            <h4>Holisztikus megközelítés</h4>
+            <p>Emberek, folyamatok, technológia és partnerek együtt.</p>
+          </div>
+          <div class="card">
+            <h4>Folyamatos fejlesztés</h4>
+            <p>Kis lépések, visszajelzés, állandó javítás.</p>
+          </div>
+          <div class="card">
+            <h4>Kezdd kicsiben</h4>
+            <p>Válassz néhány kulcsgyakorlatot, mérj, fejlődj.</p>
+          </div>
+          <div class="card">
+            <h4>Közös nyelv</h4>
+            <p>Az IT és az üzlet könnyebben együttműködik.</p>
+          </div>
+        </div>
+
+        <div class="case-study" style="margin-top: 2rem;">
+          <h4>Záró gondolat</h4>
+          <p><strong>Az ITIL nem cél, hanem eszköz.</strong><br>
+          A cél: értékesebb IT szolgáltatások és jobb üzleti eredmények. Használd okosan, adaptáld a saját környezetedhez, és soha ne feledd: a legfontosabb mindig az érték, amit a felhasználóknak és az üzletnek adsz.</p>
+        </div>
+      </section>
+
+      <div class="page-footer">
+        ITIL Interaktív oktatási anyag • Egyedi készítés • 2026<br>
+        Sötét téma alapértelmezett • Téma váltás a bal felső gombbal
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      if (current === 'light') {
+        html.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    // Load saved theme
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+
+    // Accordion
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      item.classList.toggle('open');
+    }
+
+    // Sidebar mobile
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // Active nav link on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function updateActiveNav() {
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 120;
+        if (window.scrollY >= top) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveNav);
+    updateActiveNav();
+
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progress').style.width = scrolled + '%';
+    });
+
+    // Close sidebar on nav click (mobile)
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>
