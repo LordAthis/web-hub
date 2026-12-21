@@ -144,6 +144,10 @@
     }
     .btn-secondary:hover { border-color: var(--accent); }
 
+    a.btn-secondary {
+      text-decoration: none;
+    }
+
     .btn-success { background: var(--success); color: #052e16; }
 
     .btn-danger {
@@ -198,6 +202,7 @@
       color: var(--success);
       margin-left: 0.5rem;
     }
+
     .back-footer {
       margin-top: 2rem;
       padding-top: 1.25rem;
@@ -205,11 +210,6 @@
       display: flex;
       justify-content: flex-start;
     }
-
-    a.btn-secondary {
-      text-decoration: none;
-    }
-
   </style>
 </head>
 <body>
@@ -292,10 +292,10 @@
         </div>
       </div>
     </div>
+
     <footer class="back-footer">
       <a href="../index.html" class="btn-secondary">← Vissza a Web Hub főoldalára</a>
     </footer>
-
   </div>
 
   <script>
@@ -344,7 +344,6 @@
       })[c]);
     }
 
-    // Automatikus path kitöltés az ID alapján, ha még üres
     document.getElementById('fId').addEventListener('input', (e) => {
       const pathField = document.getElementById('fPath');
       if (editIndex === -1 && (!pathField.value || pathField.dataset.auto === 'true')) {
@@ -419,23 +418,35 @@
 
     document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
 
-    // Meglévő materials.json betöltése szerverről (ha ugyanabban a mappában van)
     document.getElementById('loadExistingBtn').addEventListener('click', async () => {
-      try {
-        const res = await fetch(`../mmaterials.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Nem található');
-        const data = await res.json();
-        if (!Array.isArray(data)) throw new Error('Hibás formátum');
-        items = data;
-        resetForm();
-        updateUI();
-        showStatus('Jelenlegi materials.json sikeresen betöltve!');
-      } catch (err) {
-        alert('Nem sikerült automatikusan betölteni a materials.json fájlt. Használd a „Fájl tallózása” gombot!');
+      const candidates = ['../materials.json', 'materials.json'];
+      let lastError = '';
+
+      for (const path of candidates) {
+        try {
+          const res = await fetch(`${path}?v=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) {
+            lastError = `${path} -> HTTP ${res.status}`;
+            continue;
+          }
+          const data = await res.json();
+          if (!Array.isArray(data)) {
+            lastError = `${path} -> Nem tömb formátumú JSON`;
+            continue;
+          }
+          items = data;
+          resetForm();
+          updateUI();
+          showStatus(`Jelenlegi materials.json sikeresen betöltve (${path})!`);
+          return;
+        } catch (err) {
+          lastError = `${path} -> ${err.message}`;
+        }
       }
+
+      alert(`Nem sikerült automatikusan betölteni a materials.json fájlt.\nRészletek: ${lastError}\n\nHasználd a „Fájl tallózása” gombot!`);
     });
 
-    // Helyi JSON fájl betöltése
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -455,13 +466,11 @@
       reader.readAsText(file);
     });
 
-    // Másolás vágólapra
     document.getElementById('copyBtn').addEventListener('click', async () => {
       await navigator.clipboard.writeText(jsonOutput.value);
       showStatus('JSON a vágólapra másolva!');
     });
 
-    // Letöltés fájlként
     document.getElementById('downloadBtn').addEventListener('click', () => {
       const blob = new Blob([jsonOutput.value], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
