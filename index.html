@@ -406,7 +406,7 @@
     // ========== Load data ==========
     async function loadMaterials() {
       try {
-        const res = await fetch('materials.json');
+        const res = await fetch(`materials.json?v=${Date.now()}`, { cache: 'no-store' });
         materials = await res.json();
         renderCategories();
         renderCards();
