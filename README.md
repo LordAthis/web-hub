@@ -40,4 +40,4 @@ web-hub/
 
 1. Repository Settings → Pages
 2. Source: `main` branch, `/ (root)`
-3. URL: `https://FELHASZNALONEVED.github.io/web-hub/`
+3. URL: `https://LordAthis.github.io/web-hub/`
