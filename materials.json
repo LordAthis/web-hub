@@ -3,8 +3,8 @@
     "id": "itil",
     "title": "ITIL – Interaktív oktatási anyag - Gyorstalpaló",
     "description": "Átfogó, interaktív bevezetés az ITIL 4 keretrendszerbe. Szemlélet, 7 irányadó elv, Service Value System, gyakorlatok és esettanulmányok.",
-    "category": ["ITSM", "Módszertan", "Oktatás"],
-    "tags": ["ITIL", "ITSM", "szolgáltatásmenedzsment", "oktatás"],
+    "category": ["ITSM", "Szolgáltatásmenedzsment", "Oktatás"],
+    "tags": ["ITIL", "ITSM", "Szolgáltatásmenedzsment", "Oktatás"],
     "path": "itil/index.html",
     "date": "2026-12",
     "featured": true
@@ -14,7 +14,7 @@
   "title": "Agile – Interaktív bevezető - Gyorstalpaló",
   "description": "Hamarosan...",
   "category": ["Projektmenedzsment", "Módszertan", "Oktatás"],
-  "tags": ["Agile", "Scrum"],
+  "tags": ["Agile", "Scrum", "Oktatás", "Módszertan"],
   "path": "agile/index.html",
   "date": "2026-12",
   "featured": false
